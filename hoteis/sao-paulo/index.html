@@ -23,7 +23,7 @@
 <link rel="preload" href="/assets/fonts/bricolage-grotesque-latin-800-normal.woff2" as="font" type="font/woff2" crossorigin />
 <link rel="preload" href="/assets/fonts/nunito-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin />
 <link rel="stylesheet" href="/assets/css/site.css?v=4" />
-<link rel="stylesheet" href="/assets/css/vitrine.css?v=1" />
+<link rel="stylesheet" href="/assets/css/vitrine.css?v=2" />
 <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"ItemList","name":"Hotéis para pets em São Paulo, SP","numberOfItems":1,"itemListElement":[{"@type":"ListItem","position":1,"name":"Cabana Pet Hotel","url":"https://meupethoje.com.br/hoteis/sao-paulo/cabana-pet-hotel"}]},{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Hotéis para pets","item":"https://meupethoje.com.br/hoteis/"},{"@type":"ListItem","position":2,"name":"São Paulo","item":"https://meupethoje.com.br/hoteis/sao-paulo/"}]}]}</script>
 </head>
 <body>
@@ -65,12 +65,14 @@
 <main id="conteudo">
 
 <section class="vt-hero">
+  <span class="vt-hero-patas" aria-hidden="true"></span>
   <div class="wrap">
     <nav class="vt-migalhas" aria-label="Você está em">
       <a href="/hoteis/">Hotéis para pets</a> <span aria-hidden="true">›</span>
       <span aria-current="page">São Paulo</span>
     </nav>
-    <h1>Hotéis para pets em São Paulo</h1>
+    <span class="vt-chip"><svg class="vt-ico" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 2a7 7 0 0 0-7 7c0 5.2 7 13 7 13s7-7.8 7-13a7 7 0 0 0-7-7Zm0 9.5A2.5 2.5 0 1 1 12 6.5a2.5 2.5 0 0 1 0 5Z"/></svg> São Paulo, SP · 1 hotel</span>
+    <h1>Hotéis para pets em <em>São Paulo</em></h1>
     <p class="vt-desc">Um hotel em São Paulo, SP que usa o Meu Pet Hoje: você acompanha refeições, passeios e fotos do seu pet pelo celular durante a hospedagem.</p>
   </div>
 </section>
@@ -79,14 +81,36 @@
   <div class="wrap">
     <div class="vt-lista">
       <a class="vt-card" href="/hoteis/sao-paulo/cabana-pet-hotel">
-        <span class="vt-card-sem" aria-hidden="true">🏨</span>
-        <span class="vt-card-txt">
+        <span class="vt-card-capa vt-tom-salvia">
+          <span class="vt-capa-patas" aria-hidden="true"></span>
+          <span class="vt-selo"><svg class="vt-ico" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="m12 1.8 2.6 1.9 3.2-.2 1 3.1 2.6 1.9-1 3.1 1 3.1-2.6 1.9-1 3.1-3.2-.2L12 22.2l-2.6-1.9-3.2.2-1-3.1-2.6-1.9 1-3.1-1-3.1 2.6-1.9 1-3.1 3.2.2L12 1.8Zm-1.2 13.9 5.6-5.6-1.4-1.4-4.2 4.2-2-2-1.4 1.4 3.4 3.4Z"/></svg> Usa o Meu Pet Hoje</span>
+        </span>
+        <span class="vt-card-corpo">
+          <span class="vt-card-avatar vt-mono" aria-hidden="true">C</span>
           <strong>Cabana Pet Hotel</strong>
-          <span class="vt-card-local">São Paulo, SP</span>
-          <span class="vt-card-desc">Hotel e creche para cães em São Paulo, com espaço amplo, piscina e atividades ao longo do dia. A creche…</span>
-          <span class="vt-card-tags"><span>Hospedagem</span><span>Creche (daycare)</span><span>Banho e tosa</span></span>
+          <span class="vt-card-local"><svg class="vt-ico" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 2a7 7 0 0 0-7 7c0 5.2 7 13 7 13s7-7.8 7-13a7 7 0 0 0-7-7Zm0 9.5A2.5 2.5 0 1 1 12 6.5a2.5 2.5 0 0 1 0 5Z"/></svg> São Paulo, SP</span>
+          <span class="vt-card-desc">Hotel e creche para cães em São Paulo, com espaço amplo, piscina e atividades ao longo do dia. A creche funciona de…</span>
+          <span class="vt-card-tags"><span>🛏️ Hospedagem</span><span>🎾 Creche (daycare)</span><span>🛁 Banho e tosa</span><span class="vt-mais">+1</span></span>
+          <span class="vt-card-ver">Ver hotel <svg class="vt-ico" viewBox="0 0 24 24" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" d="M5 12h14M13 6l6 6-6 6"/></svg></span>
         </span>
       </a>
+    </div>
+  </div>
+</section>
+
+<section class="vt-convite">
+  <div class="wrap">
+    <div class="vt-convite-caixa">
+      <div>
+        <span class="vt-app-kicker">Para donos de hotel e creche pet</span>
+        <h2>Seu hotel pet aqui, com página própria</h2>
+        <p>
+          Hotéis que usam o Meu Pet Hoje ganham uma página na vitrine, com
+          botão direto para o WhatsApp. Peça a sua pelo app, em Configurações.
+          A publicação passa pela nossa conferência.
+        </p>
+      </div>
+      <a class="btn btn-wa btn-lg" href="https://wa.me/13129897348?text=Ol%C3%A1!%20Tenho%20um%20hotel%20pet%20e%20quero%20aparecer%20na%20vitrine%20do%20Meu%20Pet%20Hoje."><svg><use href="#i-wa"/></svg> Quero aparecer aqui</a>
     </div>
   </div>
 </section>
