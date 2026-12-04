@@ -18,15 +18,27 @@
  * manter em sintonia.
  *
  * SE NÃO HOUVER NENHUM HOTEL APROVADO
- * Não gera nada. Uma busca que devolve zero resultados vende contra o produto,
- * e página vazia indexada é pior que página inexistente.
+ * A vitrine sai do ar inteira: as páginas de hoteis/ são apagadas e somem do
+ * sitemap.  Uma busca que devolve zero resultados vende contra o produto, e
+ * página vazia indexada é pior que página inexistente.
+ *
+ * HOTEL SUSPENSO
+ * Cada geração reconstrói a vitrine inteira e apaga as páginas que não foram
+ * geradas de novo.  Suspender um hotel no banco tira a página dele do ar na
+ * próxima rodada.
+ *
+ * MUITOS HOTÉIS
+ * /hoteis/ mostra busca por cidade, estados, maiores cidades e os mais
+ * recentes — nunca a lista inteira.  Cada estado tem /hoteis/estado/uf/, e a
+ * página da cidade tem filtro por serviço, busca por nome e "mostrar mais".
  *
  * USO
  *   node tools/gerar-vitrine.mjs            # gera
  *   node tools/gerar-vitrine.mjs --dry-run  # mostra o que faria, sem escrever
+ *   node tools/gerar-vitrine.mjs --dados=x.json --saida=/tmp/previa  # prévia
  */
 
-import { readFileSync, writeFileSync, mkdirSync, existsSync } from 'node:fs';
+import { readFileSync, writeFileSync, mkdirSync, existsSync, readdirSync, rmSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
@@ -191,7 +203,7 @@ function pagina({ titulo, descricao, url, corpo, jsonLd, chrome, imagem, classe 
 <meta property="og:image" content="${esc(og)}" />
 <meta name="twitter:card" content="summary_large_image" />
 ${chrome.ativos}
-<link rel="stylesheet" href="/assets/css/vitrine.css?v=2" />
+<link rel="stylesheet" href="/assets/css/vitrine.css?v=3" />
 ${jsonLd ? `<script type="application/ld+json">${JSON.stringify(jsonLd)}</script>` : ''}
 </head>
 <body${classe ? ` class="${classe}"` : ''}>
@@ -465,87 +477,6 @@ ${zap ? `<section class="vt-final">
   };
 }
 
-function cartao(h) {
-  const servicos = (Array.isArray(h.servicos) ? h.servicos : []).filter(Boolean);
-  const visiveis = servicos.slice(0, 3);
-  const resto = servicos.length - visiveis.length;
-  const capa = Array.isArray(h.fotos) ? h.fotos.find(Boolean) : null;
-  return `      <a class="vt-card" href="/hoteis/${esc(h.cidade_slug)}/${esc(h.slug)}">
-        <span class="vt-card-capa vt-tom-${tom(h.nome)}">
-          ${capa ? `<img class="vt-card-foto" src="${esc(capa)}" alt="" loading="lazy" />` : '<span class="vt-capa-patas" aria-hidden="true"></span>'}
-          ${SELO}
-        </span>
-        <span class="vt-card-corpo">
-          ${avatar(h, 'vt-card-avatar')}
-          <strong>${esc(h.nome)}</strong>
-          <span class="vt-card-local">${ICONE_PIN} ${esc(h.cidade)}${h.estado ? `, ${esc(h.estado)}` : ''}</span>
-          ${h.descricao ? `<span class="vt-card-desc">${esc(resumo(h.descricao, 120))}</span>` : ''}
-          ${visiveis.length ? `<span class="vt-card-tags">${visiveis.map((s) => `<span>${iconeServico(s)} ${esc(s)}</span>`).join('')}${resto > 0 ? `<span class="vt-mais">+${resto}</span>` : ''}</span>` : ''}
-          <span class="vt-card-ver">Ver hotel ${ICONE_SETA}</span>
-        </span>
-      </a>`;
-}
-
-function paginaCidade(cidadeSlug, hoteis, chrome) {
-  const { cidade, estado } = hoteis[0];
-  const local = `${cidade}${estado ? `, ${estado}` : ''}`;
-  const url = `${SITE}/hoteis/${cidadeSlug}/`;
-  const n = hoteis.length;
-
-  const corpo = `
-<section class="vt-hero">
-  <span class="vt-hero-patas" aria-hidden="true"></span>
-  <div class="wrap">
-    <nav class="vt-migalhas" aria-label="Você está em">
-      <a href="/hoteis/">Hotéis para pets</a> <span aria-hidden="true">›</span>
-      <span aria-current="page">${esc(cidade)}</span>
-    </nav>
-    <span class="vt-chip">${ICONE_PIN} ${esc(local)} · ${n} ${n === 1 ? 'hotel' : 'hotéis'}</span>
-    <h1>Hotéis para pets em <em>${esc(cidade)}</em></h1>
-    <p class="vt-desc">${n === 1 ? 'Um hotel' : `${n} hotéis`} em ${esc(local)} que ${n === 1 ? 'usa' : 'usam'} o Meu Pet Hoje: você acompanha refeições, passeios e fotos do seu pet pelo celular durante a hospedagem.</p>
-  </div>
-</section>
-
-<section class="vt-bloco">
-  <div class="wrap">
-    <div class="vt-lista">
-${hoteis.map(cartao).join('\n')}
-    </div>
-  </div>
-</section>
-
-${convite()}
-`;
-
-  return {
-    caminho: `hoteis/${cidadeSlug}/index.html`,
-    url,
-    html: pagina({
-      titulo: `Hotéis para pets em ${local} — Meu Pet Hoje`,
-      descricao: `${n === 1 ? 'Hotel' : `${n} hotéis`} para pets em ${local} com acompanhamento pelo celular: fotos, refeições e passeios do seu pet durante a hospedagem.`,
-      url, corpo, chrome,
-      jsonLd: {
-        '@context': 'https://schema.org',
-        '@graph': [
-          {
-            '@type': 'ItemList',
-            name: `Hotéis para pets em ${local}`,
-            numberOfItems: n,
-            itemListElement: hoteis.map((h, i) => ({
-              '@type': 'ListItem', position: i + 1, name: h.nome,
-              url: `${SITE}/hoteis/${h.cidade_slug}/${h.slug}`,
-            })),
-          },
-          migalhas([
-            { nome: 'Hotéis para pets', url: `${SITE}/hoteis/` },
-            { nome: cidade, url },
-          ]),
-        ],
-      },
-    }),
-  };
-}
-
 /** Chamada para donos de hotel, no fim da lista e das cidades. */
 function convite() {
   return `<section class="vt-convite">
@@ -566,42 +497,284 @@ function convite() {
 </section>`;
 }
 
-function paginaIndice(porCidade, chrome) {
-  const url = `${SITE}/hoteis/`;
-  const cidades = [...porCidade.entries()]
-    .sort((a, b) => a[1][0].cidade.localeCompare(b[1][0].cidade, 'pt-BR'));
-  const todos = cidades.flatMap(([, l]) => l)
-    .sort((a, b) => a.nome.localeCompare(b.nome, 'pt-BR'));
-  const total = todos.length;
+// --- organização para muitos hotéis ------------------------------------------
+
+const NOMES_UF = {
+  AC: 'Acre', AL: 'Alagoas', AP: 'Amapá', AM: 'Amazonas', BA: 'Bahia', CE: 'Ceará',
+  DF: 'Distrito Federal', ES: 'Espírito Santo', GO: 'Goiás', MA: 'Maranhão',
+  MT: 'Mato Grosso', MS: 'Mato Grosso do Sul', MG: 'Minas Gerais', PA: 'Pará',
+  PB: 'Paraíba', PR: 'Paraná', PE: 'Pernambuco', PI: 'Piauí', RJ: 'Rio de Janeiro',
+  RN: 'Rio Grande do Norte', RS: 'Rio Grande do Sul', RO: 'Rondônia', RR: 'Roraima',
+  SC: 'Santa Catarina', SP: 'São Paulo', SE: 'Sergipe', TO: 'Tocantins',
+};
+const ufDe = (h) => String(h.estado ?? '').trim().toUpperCase();
+const nomeUf = (uf) => NOMES_UF[uf] ?? uf;
+const slugUf = (uf) => semAcento(uf).replace(/[^a-z0-9]+/g, '-');
+
+/** Chave de serviço para o filtro: sem acento, sem caixa, sem o que vem entre parênteses. */
+const chaveServico = (s) => semAcento(s).replace(/\(.*?\)/g, '').replace(/\s+/g, ' ').trim();
+
+const plural = (n, um, varios) => `${n} ${n === 1 ? um : varios}`;
+
+/** Quantos cartões a página da cidade mostra antes do botão "Mostrar mais". */
+const POR_VEZ = 24;
+
+function cartao(h) {
+  const servicos = (Array.isArray(h.servicos) ? h.servicos : []).filter(Boolean);
+  const visiveis = servicos.slice(0, 3);
+  const resto = servicos.length - visiveis.length;
+  const capa = Array.isArray(h.fotos) ? h.fotos.find(Boolean) : null;
+  // data-* alimentam o filtro e a busca da página da cidade.  Sem JavaScript,
+  // os cartões simplesmente aparecem todos.
+  return `      <a class="vt-card" href="/hoteis/${esc(h.cidade_slug)}/${esc(h.slug)}" data-nome="${esc(semAcento(h.nome))}" data-servicos="${esc(servicos.map(chaveServico).join('|'))}">
+        <span class="vt-card-capa vt-tom-${tom(h.nome)}">
+          ${capa ? `<img class="vt-card-foto" src="${esc(capa)}" alt="" loading="lazy" />` : '<span class="vt-capa-patas" aria-hidden="true"></span>'}
+          ${SELO}
+        </span>
+        <span class="vt-card-corpo">
+          ${avatar(h, 'vt-card-avatar')}
+          <strong>${esc(h.nome)}</strong>
+          <span class="vt-card-local">${ICONE_PIN} ${esc(h.cidade)}${h.estado ? `, ${esc(h.estado)}` : ''}</span>
+          ${h.descricao ? `<span class="vt-card-desc">${esc(resumo(h.descricao, 120))}</span>` : ''}
+          ${visiveis.length ? `<span class="vt-card-tags">${visiveis.map((s) => `<span>${iconeServico(s)} ${esc(s)}</span>`).join('')}${resto > 0 ? `<span class="vt-mais">+${resto}</span>` : ''}</span>` : ''}
+          <span class="vt-card-ver">Ver hotel ${ICONE_SETA}</span>
+        </span>
+      </a>`;
+}
+
+/** Cartão de cidade (bloco colorido). */
+function cartaoCidade(c) {
+  return `<a class="vt-cidade vt-tom-${tom(c.cidade)}" href="/hoteis/${esc(c.slug)}/">
+        <span class="vt-cidade-uf">${esc(c.ufs.join(' · '))}</span>
+        <strong>${esc(c.cidade)}</strong>
+        <em>${plural(c.hoteis.length, 'hotel', 'hotéis')} ${ICONE_SETA}</em>
+      </a>`;
+}
+
+/** Hotéis aprovados mais recentemente primeiro. */
+const recentes = (lista, n) => [...lista]
+  .sort((a, b) => String(b.publicado_em ?? '').localeCompare(String(a.publicado_em ?? '')))
+  .slice(0, n);
+
+// ---------------------------------------------------------------------------
+// página da cidade: filtro por serviço, busca por nome e "mostrar mais"
+// ---------------------------------------------------------------------------
+
+const SCRIPT_CIDADE = `<script>
+(function () {
+  var lista = document.querySelector('[data-vt-lista]');
+  if (!lista) return;
+  var cards = Array.prototype.slice.call(lista.querySelectorAll('.vt-card'));
+  var POR = ${POR_VEZ}, mostrar = POR, filtro = '', busca = '';
+  var mais = document.querySelector('[data-vt-mais]');
+  var vazio = document.querySelector('[data-vt-vazio]');
+  var conta = document.querySelector('[data-vt-conta]');
+  var campo = document.querySelector('[data-vt-busca]');
+  var chips = Array.prototype.slice.call(document.querySelectorAll('[data-vt-filtro]'));
+  var norm = function (t) { return t.normalize('NFD').replace(/[\\u0300-\\u036f]/g, '').toLowerCase().trim(); };
+
+  function aplicar() {
+    var achados = 0;
+    cards.forEach(function (c) {
+      var ok = (!filtro || c.dataset.servicos.split('|').indexOf(filtro) >= 0) &&
+               (!busca || c.dataset.nome.indexOf(busca) >= 0);
+      if (ok) achados++;
+      c.hidden = !ok || achados > mostrar;
+    });
+    var falta = achados - mostrar;
+    if (mais) {
+      mais.hidden = falta <= 0;
+      mais.textContent = 'Mostrar mais ' + Math.min(POR, falta) + (Math.min(POR, falta) === 1 ? ' hotel' : ' hotéis');
+    }
+    if (vazio) vazio.hidden = achados > 0;
+    if (conta) conta.textContent = achados === cards.length
+      ? ''
+      : achados + (achados === 1 ? ' hotel encontrado' : ' hotéis encontrados');
+  }
+
+  chips.forEach(function (b) {
+    b.addEventListener('click', function () {
+      filtro = b.dataset.vtFiltro;
+      chips.forEach(function (o) { o.setAttribute('aria-pressed', o === b ? 'true' : 'false'); });
+      mostrar = POR; aplicar();
+    });
+  });
+  if (campo) campo.addEventListener('input', function () { busca = norm(campo.value); mostrar = POR; aplicar(); });
+  if (mais) mais.addEventListener('click', function () { mostrar += POR; aplicar(); });
+  aplicar();
+})();
+</script>`;
+
+function paginaCidade(c, chrome) {
+  const { slug, cidade, hoteis } = c;
+  const ufs = c.ufs;
+  const local = `${cidade}${ufs.length ? `, ${ufs.join(' / ')}` : ''}`;
+  const url = `${SITE}/hoteis/${slug}/`;
+  const n = hoteis.length;
+  const ordenados = [...hoteis].sort((a, b) => a.nome.localeCompare(b.nome, 'pt-BR'));
+
+  // Filtros: os serviços que aparecem na cidade, dos mais comuns aos raros.
+  // Só vale a pena com vários hotéis e mais de um serviço para escolher.
+  const contagem = new Map();
+  for (const h of hoteis) {
+    const vistos = new Set();
+    for (const s of (Array.isArray(h.servicos) ? h.servicos : []).filter(Boolean)) {
+      const k = chaveServico(s);
+      if (vistos.has(k)) continue;
+      vistos.add(k);
+      const atual = contagem.get(k) ?? { nome: s.replace(/\s*\(.*?\)\s*/g, ' ').trim(), n: 0 };
+      atual.n++;
+      contagem.set(k, atual);
+    }
+  }
+  const filtros = [...contagem.entries()]
+    // Serviço que todos os hotéis da cidade oferecem não filtra nada.
+    .filter(([, v]) => v.n < n)
+    .sort((a, b) => b[1].n - a[1].n || a[1].nome.localeCompare(b[1].nome, 'pt-BR'))
+    .slice(0, 12);
+  const comFerramentas = n > 6;
+
+  const ferramentas = comFerramentas ? `
+    <div class="vt-ferramentas">
+      <label class="vt-busca">
+        <svg class="vt-ico" viewBox="0 0 24 24" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" d="m20 20-4.5-4.5M10.5 17a6.5 6.5 0 1 1 0-13 6.5 6.5 0 0 1 0 13Z"/></svg>
+        <span class="sr-only">Buscar hotel pelo nome</span>
+        <input type="search" placeholder="Buscar pelo nome do hotel" data-vt-busca autocomplete="off" />
+      </label>
+      ${filtros.length > 1 ? `<div class="vt-filtros" role="group" aria-label="Filtrar por serviço">
+        <button type="button" data-vt-filtro="" aria-pressed="true">Todos</button>
+        ${filtros.map(([k, v]) => `<button type="button" data-vt-filtro="${esc(k)}" aria-pressed="false">${iconeServico(v.nome)} ${esc(v.nome)} <small>${v.n}</small></button>`).join('\n        ')}
+      </div>` : ''}
+      <p class="vt-conta" data-vt-conta aria-live="polite"></p>
+    </div>` : '';
 
   const corpo = `
 <section class="vt-hero">
   <span class="vt-hero-patas" aria-hidden="true"></span>
   <div class="wrap">
-    <span class="vt-chip">🐾 ${total} ${total === 1 ? 'hotel' : 'hotéis'} · ${cidades.length} ${cidades.length === 1 ? 'cidade' : 'cidades'}</span>
-    <h1>Hotéis para pets onde você <em>vê o dia</em> do seu pet</h1>
-    <p class="vt-desc">Todos os hotéis desta lista usam o Meu Pet Hoje. Durante a hospedagem você recebe fotos, refeições e passeios do seu pet no celular, na hora.</p>
+    <nav class="vt-migalhas" aria-label="Você está em">
+      <a href="/hoteis/">Hotéis para pets</a> <span aria-hidden="true">›</span>
+      ${ufs.length === 1 ? `<a href="/hoteis/estado/${esc(slugUf(ufs[0]))}/">${esc(nomeUf(ufs[0]))}</a> <span aria-hidden="true">›</span>` : ''}
+      <span aria-current="page">${esc(cidade)}</span>
+    </nav>
+    <span class="vt-chip">${ICONE_PIN} ${esc(local)} · ${plural(n, 'hotel', 'hotéis')}</span>
+    <h1>Hotéis para pets em <em>${esc(cidade)}</em></h1>
+    <p class="vt-desc">${n === 1 ? 'Um hotel' : `${n} hotéis`} em ${esc(local)} que ${n === 1 ? 'usa' : 'usam'} o Meu Pet Hoje: você acompanha refeições, passeios e fotos do seu pet pelo celular durante a hospedagem.</p>
+  </div>
+</section>
+
+<section class="vt-bloco">
+  <div class="wrap">${ferramentas}
+    <div class="vt-lista" data-vt-lista>
+${ordenados.map(cartao).join('\n')}
+    </div>
+    ${comFerramentas ? `<p class="vt-vazio" data-vt-vazio hidden>Nenhum hotel com esse filtro. Tente outro serviço ou limpe a busca.</p>
+    <div class="vt-mais-wrap"><button type="button" class="btn btn-ghost" data-vt-mais hidden>Mostrar mais</button></div>` : ''}
+  </div>
+</section>
+
+${convite()}
+${comFerramentas ? SCRIPT_CIDADE : ''}
+`;
+
+  return {
+    caminho: `hoteis/${slug}/index.html`,
+    url,
+    html: pagina({
+      titulo: `Hotéis para pets em ${local} — Meu Pet Hoje`,
+      descricao: `${n === 1 ? 'Hotel' : `${n} hotéis`} para pets em ${local} com acompanhamento pelo celular: fotos, refeições e passeios do seu pet durante a hospedagem.`,
+      url, corpo, chrome,
+      jsonLd: {
+        '@context': 'https://schema.org',
+        '@graph': [
+          {
+            '@type': 'ItemList',
+            name: `Hotéis para pets em ${local}`,
+            numberOfItems: n,
+            itemListElement: ordenados.map((h, i) => ({
+              '@type': 'ListItem', position: i + 1, name: h.nome,
+              url: `${SITE}/hoteis/${h.cidade_slug}/${h.slug}`,
+            })),
+          },
+          migalhas([
+            { nome: 'Hotéis para pets', url: `${SITE}/hoteis/` },
+            ...(ufs.length === 1 ? [{ nome: nomeUf(ufs[0]), url: `${SITE}/hoteis/estado/${slugUf(ufs[0])}/` }] : []),
+            { nome: cidade, url },
+          ]),
+        ],
+      },
+    }),
+  };
+}
+
+// ---------------------------------------------------------------------------
+// página do estado
+// ---------------------------------------------------------------------------
+
+function paginaEstado(e, chrome) {
+  const { uf, cidades } = e;
+  const nome = nomeUf(uf);
+  const url = `${SITE}/hoteis/estado/${slugUf(uf)}/`;
+  const hoteis = cidades.flatMap((c) => c.hoteisNoUf);
+  const n = hoteis.length;
+  const alfabetica = [...cidades].sort((a, b) => a.cidade.localeCompare(b.cidade, 'pt-BR'));
+  const maiores = [...cidades].sort((a, b) => b.hoteisNoUf.length - a.hoteisNoUf.length || a.cidade.localeCompare(b.cidade, 'pt-BR'));
+
+  // Até 12 cidades, blocos coloridos.  Mais que isso, as maiores em bloco e
+  // todas numa lista compacta de A a Z, agrupada pela inicial.
+  const muitas = cidades.length > 12;
+  const porLetra = new Map();
+  for (const c of alfabetica) {
+    const l = semAcento(c.cidade)[0]?.toUpperCase() ?? '#';
+    if (!porLetra.has(l)) porLetra.set(l, []);
+    porLetra.get(l).push(c);
+  }
+
+  const corpo = `
+<section class="vt-hero">
+  <span class="vt-hero-patas" aria-hidden="true"></span>
+  <div class="wrap">
+    <nav class="vt-migalhas" aria-label="Você está em">
+      <a href="/hoteis/">Hotéis para pets</a> <span aria-hidden="true">›</span>
+      <span aria-current="page">${esc(nome)}</span>
+    </nav>
+    <span class="vt-chip">${ICONE_PIN} ${esc(uf)} · ${plural(n, 'hotel', 'hotéis')} · ${plural(cidades.length, 'cidade', 'cidades')}</span>
+    <h1>Hotéis para pets em <em>${esc(nome)}</em></h1>
+    <p class="vt-desc">Escolha a cidade. Todos os hotéis usam o Meu Pet Hoje: durante a hospedagem você recebe fotos, refeições e passeios do seu pet no celular.</p>
   </div>
 </section>
 
 <section class="vt-bloco">
   <div class="wrap">
-    <h2 class="vt-titulo-bloco">Escolha a cidade</h2>
+    <h2 class="vt-titulo-bloco">${muitas ? 'Cidades com mais hotéis' : 'Cidades'}</h2>
     <div class="vt-cidades">
-      ${cidades.map(([slug, l]) => `<a class="vt-cidade vt-tom-${tom(l[0].cidade)}" href="/hoteis/${esc(slug)}/">
-        <span class="vt-cidade-uf">${esc(l[0].estado ?? '')}</span>
-        <strong>${esc(l[0].cidade)}</strong>
-        <em>${l.length} ${l.length === 1 ? 'hotel' : 'hotéis'} ${ICONE_SETA}</em>
-      </a>`).join('\n      ')}
+      ${(muitas ? maiores.slice(0, 8) : alfabetica).map((c) => cartaoCidade({ ...c, ufs: [uf], hoteis: c.hoteisNoUf })).join('\n      ')}
     </div>
   </div>
 </section>
 
+${muitas ? `<section class="vt-bloco">
+  <div class="wrap">
+    <h2 class="vt-titulo-bloco">Todas as cidades de ${esc(nome)}</h2>
+    <nav class="vt-letras" aria-label="Ir para a letra">
+      ${[...porLetra.keys()].map((l) => `<a href="#letra-${esc(l)}">${esc(l)}</a>`).join('')}
+    </nav>
+    <div class="vt-az">
+      ${[...porLetra.entries()].map(([l, lista]) => `<div class="vt-az-grupo" id="letra-${esc(l)}">
+        <h3>${esc(l)}</h3>
+        <ul>
+          ${lista.map((c) => `<li><a href="/hoteis/${esc(c.slug)}/">${esc(c.cidade)} <span>${c.hoteisNoUf.length}</span></a></li>`).join('\n          ')}
+        </ul>
+      </div>`).join('\n      ')}
+    </div>
+  </div>
+</section>` : ''}
+
 <section class="vt-bloco">
   <div class="wrap">
-    <h2 class="vt-titulo-bloco">Todos os hotéis</h2>
+    <h2 class="vt-titulo-bloco">${n > 6 ? `Chegaram agora em ${esc(nome)}` : `Hotéis em ${esc(nome)}`}</h2>
     <div class="vt-lista">
-${todos.map(cartao).join('\n')}
+${(n > 6 ? recentes(hoteis, 6) : [...hoteis].sort((a, b) => a.nome.localeCompare(b.nome, 'pt-BR'))).map(cartao).join('\n')}
     </div>
   </div>
 </section>
@@ -610,11 +783,133 @@ ${convite()}
 `;
 
   return {
+    caminho: `hoteis/estado/${slugUf(uf)}/index.html`,
+    url,
+    html: pagina({
+      titulo: `Hotéis para pets em ${nome} — Meu Pet Hoje`,
+      descricao: `${plural(n, 'hotel', 'hotéis')} para pets em ${plural(cidades.length, 'cidade', 'cidades')} de ${nome}, com fotos, refeições e passeios do seu pet no celular durante a hospedagem.`,
+      url, corpo, chrome,
+      jsonLd: migalhas([
+        { nome: 'Hotéis para pets', url: `${SITE}/hoteis/` },
+        { nome, url },
+      ]),
+    }),
+  };
+}
+
+// ---------------------------------------------------------------------------
+// página inicial da vitrine
+// ---------------------------------------------------------------------------
+
+function paginaIndice(cidades, estados, todos, chrome) {
+  const url = `${SITE}/hoteis/`;
+  const total = todos.length;
+  const poucos = total <= 12;
+
+  // Lista de cidades para a busca do topo.  Vai no HTML como JSON: com
+  // milhares de cidades ainda são poucas dezenas de KB.
+  const indiceBusca = cidades
+    .map((c) => ({ n: c.cidade, u: c.ufs.join('/'), s: c.slug, q: c.hoteis.length }))
+    .sort((a, b) => b.q - a.q || a.n.localeCompare(b.n, 'pt-BR'));
+  const maiores = [...cidades]
+    .sort((a, b) => b.hoteis.length - a.hoteis.length || a.cidade.localeCompare(b.cidade, 'pt-BR'))
+    .slice(0, 12);
+  const estadosOrd = [...estados.values()]
+    .sort((a, b) => nomeUf(a.uf).localeCompare(nomeUf(b.uf), 'pt-BR'));
+
+  const corpo = `
+<section class="vt-hero">
+  <span class="vt-hero-patas" aria-hidden="true"></span>
+  <div class="wrap">
+    <span class="vt-chip">🐾 ${plural(total, 'hotel', 'hotéis')} · ${plural(cidades.length, 'cidade', 'cidades')}</span>
+    <h1>Hotéis para pets onde você <em>vê o dia</em> do seu pet</h1>
+    <p class="vt-desc">Todos os hotéis desta lista usam o Meu Pet Hoje. Durante a hospedagem você recebe fotos, refeições e passeios do seu pet no celular, na hora.</p>
+    <div class="vt-procura" data-vt-procura hidden>
+      <label class="vt-busca vt-busca-grande">
+        <svg class="vt-ico" viewBox="0 0 24 24" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" d="m20 20-4.5-4.5M10.5 17a6.5 6.5 0 1 1 0-13 6.5 6.5 0 0 1 0 13Z"/></svg>
+        <span class="sr-only">Buscar cidade</span>
+        <input type="search" placeholder="Em qual cidade você procura hotel?" autocomplete="off" />
+      </label>
+      <ul class="vt-sugestoes" hidden></ul>
+    </div>
+  </div>
+</section>
+
+${estadosOrd.length > 1 ? `<section class="vt-bloco">
+  <div class="wrap">
+    <h2 class="vt-titulo-bloco">Estados</h2>
+    <div class="vt-estados">
+      ${estadosOrd.map((e) => {
+        const nh = e.cidades.reduce((s, c) => s + c.hoteisNoUf.length, 0);
+        return `<a class="vt-estado" href="/hoteis/estado/${esc(slugUf(e.uf))}/">
+        <b>${esc(e.uf)}</b>
+        <span>${esc(nomeUf(e.uf))}<small>${plural(nh, 'hotel', 'hotéis')} · ${plural(e.cidades.length, 'cidade', 'cidades')}</small></span>
+      </a>`;
+      }).join('\n      ')}
+    </div>
+  </div>
+</section>` : ''}
+
+<section class="vt-bloco">
+  <div class="wrap">
+    <h2 class="vt-titulo-bloco">${cidades.length > 12 ? 'Cidades com mais hotéis' : 'Escolha a cidade'}</h2>
+    <div class="vt-cidades">
+      ${maiores.map(cartaoCidade).join('\n      ')}
+    </div>
+  </div>
+</section>
+
+<section class="vt-bloco">
+  <div class="wrap">
+    <h2 class="vt-titulo-bloco">${poucos ? 'Todos os hotéis' : 'Chegaram agora'}</h2>
+    <div class="vt-lista">
+${(poucos ? [...todos].sort((a, b) => a.nome.localeCompare(b.nome, 'pt-BR')) : recentes(todos, 6)).map(cartao).join('\n')}
+    </div>
+  </div>
+</section>
+
+${convite()}
+
+<script>
+(function () {
+  var cidades = ${JSON.stringify(indiceBusca).replace(/</g, '\\u003c')};
+  var caixa = document.querySelector('[data-vt-procura]');
+  if (!caixa || cidades.length < 2) return;
+  caixa.hidden = false;
+  var campo = caixa.querySelector('input'), lista = caixa.querySelector('.vt-sugestoes');
+  var norm = function (t) { return t.normalize('NFD').replace(/[\\u0300-\\u036f]/g, '').toLowerCase().trim(); };
+  cidades.forEach(function (c) { c.k = norm(c.n); });
+  function mostrar() {
+    var q = norm(campo.value);
+    if (!q) { lista.hidden = true; lista.innerHTML = ''; return; }
+    var achadas = cidades.filter(function (c) { return c.k.indexOf(q) === 0; })
+      .concat(cidades.filter(function (c) { return c.k.indexOf(q) > 0; })).slice(0, 8);
+    lista.innerHTML = achadas.length
+      ? achadas.map(function (c) {
+          var a = document.createElement('a');
+          a.href = '/hoteis/' + c.s + '/';
+          a.innerHTML = '<b></b><span></span>';
+          a.firstChild.textContent = c.n + (c.u ? ', ' + c.u : '');
+          a.lastChild.textContent = c.q + (c.q === 1 ? ' hotel' : ' hotéis');
+          return '<li>' + a.outerHTML + '</li>';
+        }).join('')
+      : '<li class="vt-sem">Ainda não temos hotéis nessa cidade.</li>';
+    lista.hidden = false;
+  }
+  campo.addEventListener('input', mostrar);
+  campo.addEventListener('keydown', function (ev) {
+    if (ev.key === 'Enter') { var a = lista.querySelector('a'); if (a) location.href = a.href; }
+  });
+})();
+</script>
+`;
+
+  return {
     caminho: 'hoteis/index.html',
     url,
     html: pagina({
       titulo: 'Hotéis para pets no Brasil — Meu Pet Hoje',
-      descricao: `Encontre hotéis para pets que mostram o dia do seu pet pelo celular: fotos, refeições e passeios em tempo real. ${total} ${total === 1 ? 'hotel' : 'hotéis'} em ${cidades.length} ${cidades.length === 1 ? 'cidade' : 'cidades'}.`,
+      descricao: `Encontre hotéis para pets que mostram o dia do seu pet pelo celular: fotos, refeições e passeios em tempo real. ${plural(total, 'hotel', 'hotéis')} em ${plural(cidades.length, 'cidade', 'cidades')}.`,
       url, corpo, chrome,
       jsonLd: migalhas([{ nome: 'Hotéis para pets', url }]),
     }),
@@ -666,63 +961,118 @@ async function main() {
     return gerar(HOTEIS_AMOSTRA);
   }
 
-  const resposta = await fetch(
-    `${SUPABASE_URL}/rest/v1/vitrine_hoteis?select=*&order=nome.asc`,
-    { headers: { apikey: SUPABASE_KEY, Accept: 'application/json' } },
-  );
-  if (!resposta.ok) {
-    throw new Error(`Supabase respondeu ${resposta.status}: ${await resposta.text()}`);
+  // A API devolve no máximo 1.000 linhas por pedido.  Pedir tudo de uma vez
+  // faria o hotel 1.001 em diante sumir da vitrine sem erro nenhum — então
+  // busca em lotes até vir um lote incompleto.
+  const LOTE = 1000;
+  const hoteis = [];
+  for (let de = 0; ; de += LOTE) {
+    const resposta = await fetch(
+      `${SUPABASE_URL}/rest/v1/vitrine_hoteis?select=*&order=id.asc&limit=${LOTE}&offset=${de}`,
+      { headers: { apikey: SUPABASE_KEY, Accept: 'application/json' } },
+    );
+    if (!resposta.ok) {
+      throw new Error(`Supabase respondeu ${resposta.status}: ${await resposta.text()}`);
+    }
+    const lote = await resposta.json();
+    hoteis.push(...lote);
+    if (lote.length < LOTE) break;
   }
-  const hoteis = await resposta.json();
   console.log(`${hoteis.length} hotel(is) aprovado(s).`);
   return gerar(hoteis);
 }
 
+/** Todos os arquivos que existem hoje dentro de hoteis/, como caminhos relativos. */
+function arquivosDaVitrine() {
+  const base = join(SAIDA_ALT || RAIZ, 'hoteis');
+  if (!existsSync(base)) return [];
+  const achados = [];
+  const andar = (pasta, rel) => {
+    for (const item of readdirSync(pasta, { withFileTypes: true })) {
+      const caminho = join(pasta, item.name);
+      const r = `${rel}/${item.name}`;
+      if (item.isDirectory()) andar(caminho, r);
+      else achados.push(r);
+    }
+  };
+  andar(base, 'hoteis');
+  return achados;
+}
+
+/**
+ * Apaga páginas da vitrine que não foram geradas desta vez — hotel suspenso,
+ * cidade que ficou sem hotel.  Sem isso, a página continuaria no ar para
+ * sempre, só fora do sitemap.
+ */
+function limparSobras(escritos) {
+  const manter = new Set(escritos);
+  for (const arq of arquivosDaVitrine()) {
+    if (manter.has(arq)) continue;
+    if (DRY) { console.log(`  [seco] apagaria ${arq}`); continue; }
+    rmSync(join(SAIDA_ALT || RAIZ, arq));
+    console.log(`  apagado ${arq} (não está mais na vitrine)`);
+  }
+}
+
 function gerar(hoteis) {
-  if (hoteis.length === 0) {
-    console.log(
-      '\nNenhum hotel aprovado — nada foi gerado, de propósito.\n' +
-      'Uma busca vazia vende contra o produto, e página vazia indexada é pior\n' +
-      'que página inexistente. Aprove um hotel (select aprovar_vitrine(...)) e\n' +
-      'rode de novo.',
-    );
+  const validos = hoteis.filter((h) => {
+    if (h.slug && h.cidade_slug) return true;
+    console.warn(`  ignorado: "${h.nome}" está sem endereço de página.`);
+    return false;
+  });
+
+  if (validos.length === 0) {
+    // Busca vazia vende contra o produto: sem hotel aprovado, a vitrine sai do
+    // ar inteira (o endereço /hoteis/ volta a dar 404) e some do sitemap.
+    console.log('\nNenhum hotel aprovado — a vitrine fica fora do ar, de propósito.');
+    limparSobras([]);
+    atualizarSitemap([]);
     return;
   }
 
   const chrome = pegarChrome();
 
+  // Cidades pelo endereço da página.  Duas cidades com o mesmo nome em
+  // estados diferentes dividem a página e mostram os dois estados.
   const porCidade = new Map();
-  for (const h of hoteis) {
-    if (!h.slug || !h.cidade_slug) {
-      console.warn(`  ignorado: "${h.nome}" está sem endereço de página.`);
-      continue;
+  for (const h of validos) {
+    if (!porCidade.has(h.cidade_slug)) {
+      porCidade.set(h.cidade_slug, { slug: h.cidade_slug, cidade: h.cidade, ufsSet: new Set(), hoteis: [] });
     }
-    if (!porCidade.has(h.cidade_slug)) porCidade.set(h.cidade_slug, []);
-    porCidade.get(h.cidade_slug).push(h);
+    const c = porCidade.get(h.cidade_slug);
+    c.hoteis.push(h);
+    if (ufDe(h)) c.ufsSet.add(ufDe(h));
+  }
+  const cidades = [...porCidade.values()].map((c) => ({ ...c, ufs: [...c.ufsSet].sort() }));
+
+  // Estados, cada um com as cidades e os hotéis que estão nele.
+  const estados = new Map();
+  for (const c of cidades) {
+    for (const uf of c.ufs) {
+      if (!estados.has(uf)) estados.set(uf, { uf, cidades: [] });
+      estados.get(uf).cidades.push({ ...c, hoteisNoUf: c.hoteis.filter((h) => ufDe(h) === uf) });
+    }
   }
 
   const urls = [];
+  const escritos = [];
+  const grava = (p) => { escreve(p.caminho, p.html); escritos.push(p.caminho); urls.push(p.url); };
+
   console.log('\nGerando páginas:');
-
-  const indice = paginaIndice(porCidade, chrome);
-  escreve(indice.caminho, indice.html);
-  urls.push(indice.url);
-
-  for (const [slug, lista] of porCidade) {
-    const pc = paginaCidade(slug, lista, chrome);
-    escreve(pc.caminho, pc.html);
-    urls.push(pc.url);
-    for (const h of lista) {
-      const ph = paginaHotel(h, chrome);
-      escreve(ph.caminho, ph.html);
-      urls.push(ph.url);
-    }
+  grava(paginaIndice(cidades, estados, validos, chrome));
+  for (const e of estados.values()) grava(paginaEstado(e, chrome));
+  for (const c of cidades) {
+    grava(paginaCidade(c, chrome));
+    for (const h of c.hoteis) grava(paginaHotel(h, chrome));
   }
+
+  console.log('\nLimpando páginas antigas:');
+  limparSobras(escritos);
 
   console.log('\nAtualizando sitemap:');
   atualizarSitemap(urls);
 
-  console.log(`\nPronto. ${urls.length} endereço(s) na vitrine.`);
+  console.log(`\nPronto. ${urls.length} endereço(s) na vitrine: ${validos.length} hotéis, ${cidades.length} cidades, ${estados.size} estados.`);
 }
 
 main().catch((e) => {
