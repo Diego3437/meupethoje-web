@@ -9,8 +9,9 @@ name: Gerar vitrine de hotéis
 #
 # SE NADA MUDOU, NÃO COMMITA — o histórico do site não enche de commits vazios.
 #
-# SE NENHUM HOTEL ESTIVER APROVADO, o gerador não escreve nada, de propósito:
-# busca vazia vende contra o produto.
+# SE NENHUM HOTEL ESTIVER APROVADO, a vitrine sai do ar inteira (páginas
+# apagadas e fora do sitemap), de propósito: busca vazia vende contra o produto.
+# Hotel suspenso no banco tem a página apagada na rodada seguinte.
 
 on:
   schedule:
@@ -52,7 +53,10 @@ jobs:
           fi
           git config user.name  "Vitrine (automático)"
           git config user.email "actions@github.com"
-          git add hoteis sitemap.xml
+          git add sitemap.xml
+          # hoteis/ pode ter sumido de vez (vitrine sem hotel aprovado):
+          # aí só existe a remoção para registrar.
+          if [ -d hoteis ] || [ -n "$(git ls-files hoteis)" ]; then git add -A hoteis; fi
           git commit -m "vitrine: atualiza páginas dos hotéis aprovados"
           git push
           echo "Páginas publicadas."
