@@ -223,7 +223,8 @@
 
 /* ======================================= LISTA E CIDADES ================ */
 .vt-hero {
-  position: relative; overflow: hidden;
+  /* overflow visível: as sugestões da busca descem por cima do bloco seguinte */
+  position: relative; z-index: 5;
   padding: 54px 0 58px; margin-bottom: 8px;
   background:
     radial-gradient(70% 120% at 100% 0%, rgba(255,138,92,.22), transparent 60%),
@@ -331,6 +332,102 @@
 .vt-convite h2 { color: #fff; font-size: clamp(1.5rem, 3.2vw, 2.1rem); }
 .vt-convite p { color: #E3CBBE; margin-top: 12px; line-height: 1.65; max-width: 56ch; }
 
+
+/* ================================================ MUITOS HOTÉIS ======== */
+/* display:flex venceria o atributo hidden — o filtro precisa disso. */
+.vt-card[hidden], .vt-procura[hidden], .vt-sugestoes[hidden], [data-vt-mais][hidden], .vt-vazio[hidden] { display: none !important; }
+
+/* busca (cidade no topo, nome do hotel na cidade) */
+.vt-busca {
+  display: flex; align-items: center; gap: 10px;
+  background: var(--surface); border: 1.5px solid var(--line-strong);
+  border-radius: 999px; padding: 0 18px; height: 50px;
+  box-shadow: var(--shadow-sm); transition: border-color .15s ease;
+}
+.vt-busca:focus-within { border-color: var(--accent); }
+.vt-busca .vt-ico { color: var(--ink-faint); width: 20px; height: 20px; }
+.vt-busca input {
+  flex: 1; min-width: 0; border: 0; outline: 0; background: transparent;
+  font: inherit; font-size: 1rem; color: var(--ink);
+}
+.vt-busca input::placeholder { color: var(--ink-faint); }
+.vt-busca-grande { height: 60px; padding: 0 22px; }
+.vt-busca-grande input { font-size: 1.08rem; }
+
+.vt-procura { position: relative; max-width: 560px; margin-top: 26px; }
+.vt-sugestoes {
+  position: absolute; left: 0; right: 0; top: calc(100% + 8px); z-index: 20;
+  list-style: none; margin: 0; padding: 8px;
+  background: var(--surface); border: 1px solid var(--line);
+  border-radius: 20px; box-shadow: var(--shadow);
+}
+.vt-sugestoes a {
+  display: flex; justify-content: space-between; align-items: center; gap: 12px;
+  padding: 12px 14px; border-radius: 12px; color: var(--ink);
+}
+.vt-sugestoes a:hover, .vt-sugestoes li:first-child a { background: var(--surface-2); }
+.vt-sugestoes b { font-family: var(--display); font-weight: 700; }
+.vt-sugestoes span { font-size: .88rem; font-weight: 800; color: var(--accent-deep); white-space: nowrap; }
+.vt-sugestoes .vt-sem { padding: 12px 14px; color: var(--ink-soft); }
+
+/* ferramentas da página da cidade */
+.vt-ferramentas { display: flex; flex-direction: column; gap: 14px; margin-bottom: 24px; }
+.vt-ferramentas .vt-busca { max-width: 420px; }
+.vt-filtros { display: flex; flex-wrap: wrap; gap: 8px; }
+.vt-filtros button {
+  font: inherit; font-weight: 800; font-size: .9rem; cursor: pointer;
+  display: inline-flex; align-items: center; gap: 6px;
+  background: var(--surface); color: var(--ink-soft);
+  border: 1.5px solid var(--line-strong); border-radius: 999px; padding: 8px 14px;
+  transition: background .15s ease, color .15s ease, border-color .15s ease;
+}
+.vt-filtros button small { font-weight: 800; font-size: .75rem; opacity: .7; }
+.vt-filtros button:hover { border-color: var(--accent); color: var(--accent-deep); }
+.vt-filtros button[aria-pressed="true"] { background: var(--accent); border-color: var(--accent); color: #fff; }
+.vt-conta { font-weight: 800; color: var(--ink-soft); font-size: .95rem; min-height: 1.2em; }
+.vt-conta:empty { display: none; }
+.vt-vazio {
+  text-align: center; padding: 40px 20px; color: var(--ink-soft);
+  background: var(--surface-2); border-radius: var(--radius); border: 1px dashed var(--line-strong);
+}
+.vt-mais-wrap { display: flex; justify-content: center; margin-top: 28px; }
+
+/* estados */
+.vt-estados { display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 12px; }
+.vt-estado {
+  display: flex; align-items: center; gap: 14px;
+  padding: 14px 16px; border-radius: 18px;
+  background: var(--surface); border: 1px solid var(--line); color: var(--ink);
+  box-shadow: var(--shadow-sm); transition: transform .18s ease, border-color .18s ease;
+}
+.vt-estado:hover { transform: translateY(-3px); border-color: var(--accent); }
+.vt-estado b {
+  width: 48px; height: 48px; flex: none; border-radius: 14px; display: grid; place-items: center;
+  font-family: var(--display); font-weight: 800; font-size: 1.05rem; color: #fff;
+  background: linear-gradient(145deg, #FF8A5C, #E2492A);
+}
+.vt-estado span { display: flex; flex-direction: column; font-family: var(--display); font-weight: 700; line-height: 1.2; }
+.vt-estado small { font-family: var(--body); font-weight: 700; font-size: .82rem; color: var(--ink-faint); margin-top: 2px; }
+
+/* todas as cidades de A a Z */
+.vt-letras { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 20px; }
+.vt-letras a {
+  width: 36px; height: 36px; display: grid; place-items: center; border-radius: 10px;
+  font-family: var(--display); font-weight: 800; color: var(--accent-deep);
+  background: var(--accent-weak);
+}
+.vt-letras a:hover { background: var(--accent); color: #fff; }
+.vt-az { columns: 4 220px; column-gap: 28px; }
+.vt-az-grupo { break-inside: avoid; margin-bottom: 20px; scroll-margin-top: 90px; }
+.vt-az-grupo h3 { font-size: 1.3rem; color: var(--accent); margin: 0 0 6px; }
+.vt-az-grupo ul { list-style: none; margin: 0; padding: 0; }
+.vt-az-grupo a {
+  display: flex; justify-content: space-between; gap: 10px; padding: 5px 0;
+  color: var(--ink); font-weight: 700; border-bottom: 1px dashed var(--line);
+}
+.vt-az-grupo a:hover { color: var(--accent-deep); }
+.vt-az-grupo a span { color: var(--ink-faint); font-size: .88rem; }
+
 /* ======================================================== responsivo === */
 @media (max-width: 900px) {
   .vt-grade { grid-template-columns: 1fr; }
@@ -357,7 +454,9 @@
   .vt-convite-caixa { padding: 32px 24px; }
   .vt-convite .btn { width: 100%; }
   .vt-hero { padding: 36px 0 40px; }
-  .vt-lista, .vt-cidades { grid-template-columns: 1fr; }
+  .vt-lista, .vt-cidades, .vt-estados { grid-template-columns: 1fr; }
+  .vt-filtros { flex-wrap: nowrap; overflow-x: auto; padding-bottom: 4px; margin: 0 -16px; padding-left: 16px; padding-right: 16px; }
+  .vt-filtros button { flex: none; }
 
   .vt-barra-zap {
     display: flex; align-items: center; justify-content: space-between; gap: 12px;
