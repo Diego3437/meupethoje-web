@@ -48,6 +48,8 @@ const DRY = process.argv.includes('--dry-run');
 // no banco e sem publicar nada.  Escreve numa pasta separada.
 const AMOSTRA = process.argv.includes('--amostra');
 const SAIDA_ALT = (process.argv.find((a) => a.startsWith('--saida=')) ?? '').slice(8);
+// Prévia com dados de um arquivo JSON (mesmo formato da visão vitrine_hoteis).
+const DADOS = (process.argv.find((a) => a.startsWith('--dados=')) ?? '').slice(8);
 
 const HOTEIS_AMOSTRA = [
   {
@@ -168,7 +170,7 @@ function pegarChrome() {
 // moldura de uma página
 // ---------------------------------------------------------------------------
 
-function pagina({ titulo, descricao, url, corpo, jsonLd, chrome, imagem }) {
+function pagina({ titulo, descricao, url, corpo, jsonLd, chrome, imagem, classe = '' }) {
   const og = imagem || `${SITE}/assets/img/og-image.jpg`;
   return `<!doctype html>
 <html lang="pt-BR">
@@ -189,10 +191,10 @@ function pagina({ titulo, descricao, url, corpo, jsonLd, chrome, imagem }) {
 <meta property="og:image" content="${esc(og)}" />
 <meta name="twitter:card" content="summary_large_image" />
 ${chrome.ativos}
-<link rel="stylesheet" href="/assets/css/vitrine.css?v=1" />
+<link rel="stylesheet" href="/assets/css/vitrine.css?v=2" />
 ${jsonLd ? `<script type="application/ld+json">${JSON.stringify(jsonLd)}</script>` : ''}
 </head>
-<body>
+<body${classe ? ` class="${classe}"` : ''}>
 ${chrome.topo}
 <main id="conteudo">
 ${corpo}
@@ -211,6 +213,86 @@ const migalhas = (itens) => ({
   })),
 });
 
+// --- peças visuais compartilhadas --------------------------------------------
+
+/**
+ * Ícone de cada serviço.  Casa pelo começo do nome, sem acento e sem caixa,
+ * para "Creche (daycare)" e "creche" caírem no mesmo lugar.  O que não casar
+ * leva a patinha — nunca fica um serviço sem ícone.
+ */
+const ICONES_SERVICO = [
+  ['hospedagem domiciliar', '🏠'],
+  ['hospedagem', '🛏️'],
+  ['creche', '🎾'],
+  ['daycare', '🎾'],
+  ['banho', '🛁'],
+  ['tosa', '✂️'],
+  ['passeio', '🦮'],
+  ['leva e traz', '🚗'],
+  ['transporte', '🚗'],
+  ['monitoramento', '📹'],
+  ['camera', '📹'],
+  ['aceita gatos', '🐈'],
+  ['gato', '🐈'],
+  ['veterin', '🩺'],
+  ['adestra', '🎓'],
+  ['piscina', '🏊'],
+  ['porte grande', '🐕'],
+  ['aceita porte', '🐕'],
+];
+const semAcento = (t) => String(t ?? '').normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase();
+function iconeServico(nome) {
+  const n = semAcento(nome);
+  const achado = ICONES_SERVICO.find(([chave]) => n.includes(chave));
+  return achado ? achado[1] : '🐾';
+}
+
+/**
+ * Inicial(is) do hotel para quando ele não mandou logo.  Pula palavras que
+ * todo hotel tem ("Hotel", "Pet", "Creche"...), senão metade da vitrine viraria
+ * "HP".  "Cabana Pet Hotel" → "C"; "Hotel Patas Felizes" → "PF".
+ */
+const PALAVRAS_GENERICAS = new Set(['hotel', 'hoteis', 'pet', 'pets', 'dog', 'dogs', 'creche',
+  'hospedagem', 'canina', 'canino', 'de', 'da', 'do', 'das', 'dos', 'e', 'the', 'o', 'a']);
+function iniciais(nome) {
+  const palavras = String(nome ?? '').split(/\s+/).filter(Boolean);
+  const boas = palavras.filter((p) => !PALAVRAS_GENERICAS.has(semAcento(p)));
+  const base = boas.length ? boas : palavras;
+  return base.slice(0, 2).map((p) => p[0]).join('').toUpperCase() || '🐾';
+}
+
+/**
+ * Cada hotel ganha um tom fixo de capa, escolhido pelo nome.  Fixo para a
+ * página não mudar de cor a cada geração; variado para a lista não parecer
+ * uma fileira de cartões iguais.  Todos ficam dentro da paleta da marca.
+ */
+const TONS = ['coral', 'pessego', 'ambar', 'salvia', 'ameixa'];
+function tom(nome) {
+  let h = 0;
+  for (const c of String(nome ?? '')) h = (h * 31 + c.codePointAt(0)) >>> 0;
+  return TONS[h % TONS.length];
+}
+
+/** Logo do hotel, ou um monograma no lugar. */
+function avatar(h, classe) {
+  return h.logo
+    ? `<img class="${classe}" src="${esc(h.logo)}" alt="Logo do ${esc(h.nome)}" />`
+    : `<span class="${classe} vt-mono" aria-hidden="true">${esc(iniciais(h.nome))}</span>`;
+}
+
+const ICONE_PIN = '<svg class="vt-ico" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 2a7 7 0 0 0-7 7c0 5.2 7 13 7 13s7-7.8 7-13a7 7 0 0 0-7-7Zm0 9.5A2.5 2.5 0 1 1 12 6.5a2.5 2.5 0 0 1 0 5Z"/></svg>';
+const ICONE_SELO = '<svg class="vt-ico" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="m12 1.8 2.6 1.9 3.2-.2 1 3.1 2.6 1.9-1 3.1 1 3.1-2.6 1.9-1 3.1-3.2-.2L12 22.2l-2.6-1.9-3.2.2-1-3.1-2.6-1.9 1-3.1-1-3.1 2.6-1.9 1-3.1 3.2.2L12 1.8Zm-1.2 13.9 5.6-5.6-1.4-1.4-4.2 4.2-2-2-1.4 1.4 3.4 3.4Z"/></svg>';
+const ICONE_SETA = '<svg class="vt-ico" viewBox="0 0 24 24" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" d="M5 12h14M13 6l6 6-6 6"/></svg>';
+
+const SELO = `<span class="vt-selo">${ICONE_SELO} Usa o Meu Pet Hoje</span>`;
+
+/** Link do WhatsApp do hotel com a mensagem pronta. */
+function linkZap(h) {
+  const zap = zapBrasil(h.whatsapp);
+  if (!zap) return '';
+  return `https://wa.me/${zap}?text=${encodeURIComponent(`Olá! Encontrei o ${h.nome} no Meu Pet Hoje e gostaria de saber sobre hospedagem para meu pet.`)}`;
+}
+
 // ---------------------------------------------------------------------------
 // páginas
 // ---------------------------------------------------------------------------
@@ -218,9 +300,10 @@ const migalhas = (itens) => ({
 function paginaHotel(h, chrome) {
   const url = `${SITE}/hoteis/${h.cidade_slug}/${h.slug}`;
   const local = `${h.cidade}${h.estado ? `, ${h.estado}` : ''}`;
-  const zap = zapBrasil(h.whatsapp);
+  const zap = linkZap(h);
   const servicos = Array.isArray(h.servicos) ? h.servicos.filter(Boolean) : [];
   const fotos = Array.isArray(h.fotos) ? h.fotos.filter(Boolean) : [];
+  const capa = fotos[0];
 
   const jsonLd = {
     '@context': 'https://schema.org',
@@ -253,55 +336,116 @@ function paginaHotel(h, chrome) {
     ],
   };
 
+  const botaoZap = (classe, texto) => zap
+    ? `<a class="btn btn-wa ${classe}" href="${esc(zap)}"><svg><use href="#i-wa"/></svg> ${texto}</a>`
+    : '';
+
   const corpo = `
-<section class="vt-hero">
+<section class="vt-topo">
   <div class="wrap">
     <nav class="vt-migalhas" aria-label="Você está em">
       <a href="/hoteis/">Hotéis para pets</a> <span aria-hidden="true">›</span>
       <a href="/hoteis/${esc(h.cidade_slug)}/">${esc(h.cidade)}</a> <span aria-hidden="true">›</span>
       <span aria-current="page">${esc(h.nome)}</span>
     </nav>
-    <div class="vt-cabeca">
-      ${h.logo ? `<img class="vt-logo" src="${esc(h.logo)}" width="88" height="88" alt="" loading="eager" />` : ''}
-      <div>
+
+    <div class="vt-capa vt-tom-${tom(h.nome)}${capa ? ' vt-capa-foto' : ''}">
+      ${capa ? `<img class="vt-capa-img" src="${esc(capa)}" alt="" loading="eager" />` : `<span class="vt-capa-patas" aria-hidden="true"></span>
+      <span class="vt-capa-bolha b1" aria-hidden="true"></span>
+      <span class="vt-capa-bolha b2" aria-hidden="true"></span>`}
+      ${SELO}
+    </div>
+
+    <div class="vt-perfil">
+      ${avatar(h, 'vt-avatar')}
+      <div class="vt-perfil-txt">
         <h1>${esc(h.nome)}</h1>
-        <p class="vt-local">${esc(local)}</p>
+        <p class="vt-local">${ICONE_PIN} ${esc(local)}</p>
+      </div>
+      <div class="vt-perfil-acao">
+        ${botaoZap('btn-lg', 'Chamar no WhatsApp')}
       </div>
     </div>
-    ${h.descricao ? `<p class="vt-desc vt-desc-hotel">${esc(h.descricao)}</p>` : ''}
-    ${zap ? `<a class="btn btn-wa btn-lg" href="https://wa.me/${esc(zap)}?text=${encodeURIComponent(`Olá! Encontrei o ${h.nome} no Meu Pet Hoje e gostaria de saber sobre hospedagem para meu pet.`)}"><svg><use href="#i-wa"/></svg> Falar com o ${esc(h.nome)}</a>` : ''}
   </div>
 </section>
 
-${servicos.length ? `<section class="vt-bloco">
-  <div class="wrap">
-    <h2>O que este hotel oferece</h2>
-    <ul class="vt-servicos">
-      ${servicos.map((s) => `<li>${esc(s)}</li>`).join('\n      ')}
-    </ul>
-  </div>
-</section>` : ''}
+<section class="vt-corpo">
+  <div class="wrap vt-grade">
+    <div class="vt-principal">
+      ${h.descricao ? `<div class="vt-cartao">
+        <h2>Sobre o hotel</h2>
+        <p class="vt-desc-hotel">${esc(h.descricao)}</p>
+      </div>` : ''}
 
-${fotos.length ? `<section class="vt-bloco">
-  <div class="wrap">
-    <h2>Fotos</h2>
-    <div class="vt-fotos">
-      ${fotos.map((f, i) => `<img src="${esc(f)}" alt="Foto do ${esc(h.nome)}" loading="${i < 2 ? 'eager' : 'lazy'}" />`).join('\n      ')}
+      ${servicos.length ? `<div class="vt-cartao">
+        <h2>O que o ${esc(h.nome)} oferece</h2>
+        <ul class="vt-servicos">
+          ${servicos.map((s) => `<li><span class="vt-servico-ico" aria-hidden="true">${iconeServico(s)}</span>${esc(s)}</li>`).join('\n          ')}
+        </ul>
+      </div>` : ''}
+
+      ${fotos.length ? `<div class="vt-cartao">
+        <h2>Fotos</h2>
+        <div class="vt-fotos">
+          ${fotos.map((f, i) => `<img src="${esc(f)}" alt="Foto do ${esc(h.nome)}" loading="${i < 2 ? 'eager' : 'lazy'}" />`).join('\n          ')}
+        </div>
+      </div>` : ''}
+    </div>
+
+    <aside class="vt-lateral">
+      <div class="vt-contato">
+        <p class="vt-contato-titulo">Quer hospedar seu pet aqui?</p>
+        <p class="vt-contato-sub">Fale direto com a equipe do ${esc(h.nome)}. A conversa é com o hotel, sem intermediário.</p>
+        ${botaoZap('btn-block', 'Chamar no WhatsApp')}
+        <ul class="vt-contato-lista">
+          <li>📸 Fotos do seu pet durante a estadia</li>
+          <li>🍽️ Refeições e passeios registrados</li>
+          <li>🔔 Você é avisado na hora, no celular</li>
+        </ul>
+      </div>
+    </aside>
+  </div>
+</section>
+
+<section class="vt-app">
+  <div class="wrap vt-app-grade">
+    <div class="vt-app-txt">
+      <span class="vt-app-kicker">Diferencial deste hotel</span>
+      <h2>Você acompanha o dia do seu pet pelo celular</h2>
+      <p>
+        O ${esc(h.nome)} usa o Meu Pet Hoje. A equipe registra refeições, passeios,
+        sonecas e fotos ao longo do dia, e tudo chega no seu celular na hora.
+        Sem precisar mandar mensagem perguntando como ele está.
+      </p>
+      <ul class="vt-app-lista">
+        <li><b>Fotos e vídeos</b> do seu pet brincando e descansando</li>
+        <li><b>Rotina completa:</b> comeu, passeou, dormiu, brincou</li>
+        <li><b>Notificação</b> a cada novidade</li>
+      </ul>
+      <a class="vt-app-link" href="/">Ver como funciona ${ICONE_SETA}</a>
+    </div>
+    <div class="vt-app-telas" aria-hidden="true">
+      <div class="vt-celular"><img src="/assets/img/tela-feed.jpg" alt="" loading="lazy" /></div>
+      <div class="vt-notif">
+        <img src="/assets/img/icon-192.png" alt="" />
+        <span><b>${esc(h.nome)}</b><br />Seu pet acabou de passear 🐾</span>
+      </div>
     </div>
   </div>
-</section>` : ''}
+</section>
 
-<section class="vt-bloco vt-acompanhe">
+${zap ? `<section class="vt-final">
   <div class="wrap">
-    <h2>Acompanhe o dia do seu pet</h2>
-    <p>
-      O ${esc(h.nome)} usa o Meu Pet Hoje. A equipe registra refeições, passeios
-      e fotos ao longo do dia, e você recebe tudo no celular — sem precisar
-      ligar para perguntar como ele está.
-    </p>
-    <a class="btn btn-primary" href="/">Ver como funciona</a>
+    <h2>Seu pet em boas mãos no ${esc(h.nome)}</h2>
+    <p>Tire dúvidas, consulte datas e valores direto com o hotel.</p>
+    ${botaoZap('btn-lg vt-final-btn', `Falar com o ${esc(h.nome)}`)}
   </div>
 </section>
+
+<div class="vt-barra-zap">
+  <span><b>${esc(h.nome)}</b><small>${esc(local)}</small></span>
+  ${botaoZap('btn-sm', 'WhatsApp')}
+</div>` : ''}
 `;
 
   return {
@@ -314,19 +458,30 @@ ${fotos.length ? `<section class="vt-bloco">
         : `${h.nome} é um hotel para pets em ${local}. Fale no WhatsApp e acompanhe o dia do seu pet pelo app Meu Pet Hoje.`,
       url, corpo, jsonLd, chrome,
       imagem: fotos[0] || h.logo || undefined,
+      // Na página do hotel, o botão flutuante do Meu Pet Hoje sai de cena:
+      // quem está aqui quer falar com o hotel, e a barra fixa já faz isso.
+      classe: zap ? 'vt-pagina-hotel' : '',
     }),
   };
 }
 
 function cartao(h) {
-  const servicos = (Array.isArray(h.servicos) ? h.servicos : []).slice(0, 3);
+  const servicos = (Array.isArray(h.servicos) ? h.servicos : []).filter(Boolean);
+  const visiveis = servicos.slice(0, 3);
+  const resto = servicos.length - visiveis.length;
+  const capa = Array.isArray(h.fotos) ? h.fotos.find(Boolean) : null;
   return `      <a class="vt-card" href="/hoteis/${esc(h.cidade_slug)}/${esc(h.slug)}">
-        ${h.logo ? `<img src="${esc(h.logo)}" width="64" height="64" alt="" loading="lazy" />` : '<span class="vt-card-sem" aria-hidden="true">🏨</span>'}
-        <span class="vt-card-txt">
+        <span class="vt-card-capa vt-tom-${tom(h.nome)}">
+          ${capa ? `<img class="vt-card-foto" src="${esc(capa)}" alt="" loading="lazy" />` : '<span class="vt-capa-patas" aria-hidden="true"></span>'}
+          ${SELO}
+        </span>
+        <span class="vt-card-corpo">
+          ${avatar(h, 'vt-card-avatar')}
           <strong>${esc(h.nome)}</strong>
-          <span class="vt-card-local">${esc(h.cidade)}${h.estado ? `, ${esc(h.estado)}` : ''}</span>
-          ${h.descricao ? `<span class="vt-card-desc">${esc(resumo(h.descricao, 110))}</span>` : ''}
-          ${servicos.length ? `<span class="vt-card-tags">${servicos.map((s) => `<span>${esc(s)}</span>`).join('')}</span>` : ''}
+          <span class="vt-card-local">${ICONE_PIN} ${esc(h.cidade)}${h.estado ? `, ${esc(h.estado)}` : ''}</span>
+          ${h.descricao ? `<span class="vt-card-desc">${esc(resumo(h.descricao, 120))}</span>` : ''}
+          ${visiveis.length ? `<span class="vt-card-tags">${visiveis.map((s) => `<span>${iconeServico(s)} ${esc(s)}</span>`).join('')}${resto > 0 ? `<span class="vt-mais">+${resto}</span>` : ''}</span>` : ''}
+          <span class="vt-card-ver">Ver hotel ${ICONE_SETA}</span>
         </span>
       </a>`;
 }
@@ -339,12 +494,14 @@ function paginaCidade(cidadeSlug, hoteis, chrome) {
 
   const corpo = `
 <section class="vt-hero">
+  <span class="vt-hero-patas" aria-hidden="true"></span>
   <div class="wrap">
     <nav class="vt-migalhas" aria-label="Você está em">
       <a href="/hoteis/">Hotéis para pets</a> <span aria-hidden="true">›</span>
       <span aria-current="page">${esc(cidade)}</span>
     </nav>
-    <h1>Hotéis para pets em ${esc(cidade)}</h1>
+    <span class="vt-chip">${ICONE_PIN} ${esc(local)} · ${n} ${n === 1 ? 'hotel' : 'hotéis'}</span>
+    <h1>Hotéis para pets em <em>${esc(cidade)}</em></h1>
     <p class="vt-desc">${n === 1 ? 'Um hotel' : `${n} hotéis`} em ${esc(local)} que ${n === 1 ? 'usa' : 'usam'} o Meu Pet Hoje: você acompanha refeições, passeios e fotos do seu pet pelo celular durante a hospedagem.</p>
   </div>
 </section>
@@ -356,6 +513,8 @@ ${hoteis.map(cartao).join('\n')}
     </div>
   </div>
 </section>
+
+${convite()}
 `;
 
   return {
@@ -387,43 +546,67 @@ ${hoteis.map(cartao).join('\n')}
   };
 }
 
+/** Chamada para donos de hotel, no fim da lista e das cidades. */
+function convite() {
+  return `<section class="vt-convite">
+  <div class="wrap">
+    <div class="vt-convite-caixa">
+      <div>
+        <span class="vt-app-kicker">Para donos de hotel e creche pet</span>
+        <h2>Seu hotel pet aqui, com página própria</h2>
+        <p>
+          Hotéis que usam o Meu Pet Hoje ganham uma página na vitrine, com
+          botão direto para o WhatsApp. Peça a sua pelo app, em Configurações.
+          A publicação passa pela nossa conferência.
+        </p>
+      </div>
+      <a class="btn btn-wa btn-lg" href="https://wa.me/${WHATS_PRODUTO}?text=${encodeURIComponent('Olá! Tenho um hotel pet e quero aparecer na vitrine do Meu Pet Hoje.')}"><svg><use href="#i-wa"/></svg> Quero aparecer aqui</a>
+    </div>
+  </div>
+</section>`;
+}
+
 function paginaIndice(porCidade, chrome) {
   const url = `${SITE}/hoteis/`;
   const cidades = [...porCidade.entries()]
     .sort((a, b) => a[1][0].cidade.localeCompare(b[1][0].cidade, 'pt-BR'));
-  const total = [...porCidade.values()].reduce((s, l) => s + l.length, 0);
+  const todos = cidades.flatMap(([, l]) => l)
+    .sort((a, b) => a.nome.localeCompare(b.nome, 'pt-BR'));
+  const total = todos.length;
 
   const corpo = `
 <section class="vt-hero">
+  <span class="vt-hero-patas" aria-hidden="true"></span>
   <div class="wrap">
-    <h1>Hotéis para pets</h1>
-    <p class="vt-desc">${total === 1 ? 'Um hotel' : `${total} hotéis`} em ${cidades.length === 1 ? 'uma cidade' : `${cidades.length} cidades`} que ${total === 1 ? 'usa' : 'usam'} o Meu Pet Hoje. Durante a hospedagem você acompanha refeições, passeios e fotos do seu pet pelo celular.</p>
+    <span class="vt-chip">🐾 ${total} ${total === 1 ? 'hotel' : 'hotéis'} · ${cidades.length} ${cidades.length === 1 ? 'cidade' : 'cidades'}</span>
+    <h1>Hotéis para pets onde você <em>vê o dia</em> do seu pet</h1>
+    <p class="vt-desc">Todos os hotéis desta lista usam o Meu Pet Hoje. Durante a hospedagem você recebe fotos, refeições e passeios do seu pet no celular, na hora.</p>
   </div>
 </section>
 
 <section class="vt-bloco">
   <div class="wrap">
-    <h2>Escolha a cidade</h2>
+    <h2 class="vt-titulo-bloco">Escolha a cidade</h2>
     <div class="vt-cidades">
-      ${cidades.map(([slug, l]) => `<a class="vt-cidade" href="/hoteis/${esc(slug)}/">
+      ${cidades.map(([slug, l]) => `<a class="vt-cidade vt-tom-${tom(l[0].cidade)}" href="/hoteis/${esc(slug)}/">
+        <span class="vt-cidade-uf">${esc(l[0].estado ?? '')}</span>
         <strong>${esc(l[0].cidade)}</strong>
-        <span>${esc(l[0].estado ?? '')}</span>
-        <em>${l.length} ${l.length === 1 ? 'hotel' : 'hotéis'}</em>
+        <em>${l.length} ${l.length === 1 ? 'hotel' : 'hotéis'} ${ICONE_SETA}</em>
       </a>`).join('\n      ')}
     </div>
   </div>
 </section>
 
-<section class="vt-bloco vt-convite">
+<section class="vt-bloco">
   <div class="wrap">
-    <h2>Tem um hotel pet e quer aparecer aqui?</h2>
-    <p>
-      Hotéis que usam o Meu Pet Hoje podem pedir sua vaga na vitrine pelo
-      próprio app, em Configurações. A publicação passa pela nossa conferência.
-    </p>
-    <a class="btn btn-wa" href="https://wa.me/${WHATS_PRODUTO}?text=${encodeURIComponent('Olá! Tenho um hotel pet e quero aparecer na vitrine do Meu Pet Hoje.')}"><svg><use href="#i-wa"/></svg> Falar com a gente</a>
+    <h2 class="vt-titulo-bloco">Todos os hotéis</h2>
+    <div class="vt-lista">
+${todos.map(cartao).join('\n')}
+    </div>
   </div>
 </section>
+
+${convite()}
 `;
 
   return {
@@ -472,6 +655,11 @@ ${[...fixas.map((f) => f.split('\n').map((l) => l.trim() ? '  ' + l.trim() : l).
 async function main() {
   console.log(DRY ? 'Modo seco — nada será escrito.\n' : '');
   console.log('Buscando hotéis aprovados...');
+
+  if (DADOS) {
+    console.log(`MODO PRÉVIA — dados de ${DADOS}, banco não consultado.`);
+    return gerar(JSON.parse(readFileSync(DADOS, 'utf8')));
+  }
 
   if (AMOSTRA) {
     console.log('MODO AMOSTRA — hotéis inventados, banco não consultado.');
