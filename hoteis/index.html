@@ -23,7 +23,7 @@
 <link rel="preload" href="/assets/fonts/bricolage-grotesque-latin-800-normal.woff2" as="font" type="font/woff2" crossorigin />
 <link rel="preload" href="/assets/fonts/nunito-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin />
 <link rel="stylesheet" href="/assets/css/site.css?v=4" />
-<link rel="stylesheet" href="/assets/css/vitrine.css?v=1" />
+<link rel="stylesheet" href="/assets/css/vitrine.css?v=2" />
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Hotéis para pets","item":"https://meupethoje.com.br/hoteis/"}]}</script>
 </head>
 <body>
@@ -65,33 +65,63 @@
 <main id="conteudo">
 
 <section class="vt-hero">
+  <span class="vt-hero-patas" aria-hidden="true"></span>
   <div class="wrap">
-    <h1>Hotéis para pets</h1>
-    <p class="vt-desc">Um hotel em uma cidade que usa o Meu Pet Hoje. Durante a hospedagem você acompanha refeições, passeios e fotos do seu pet pelo celular.</p>
+    <span class="vt-chip">🐾 1 hotel · 1 cidade</span>
+    <h1>Hotéis para pets onde você <em>vê o dia</em> do seu pet</h1>
+    <p class="vt-desc">Todos os hotéis desta lista usam o Meu Pet Hoje. Durante a hospedagem você recebe fotos, refeições e passeios do seu pet no celular, na hora.</p>
   </div>
 </section>
 
 <section class="vt-bloco">
   <div class="wrap">
-    <h2>Escolha a cidade</h2>
+    <h2 class="vt-titulo-bloco">Escolha a cidade</h2>
     <div class="vt-cidades">
-      <a class="vt-cidade" href="/hoteis/sao-paulo/">
+      <a class="vt-cidade vt-tom-ambar" href="/hoteis/sao-paulo/">
+        <span class="vt-cidade-uf">SP</span>
         <strong>São Paulo</strong>
-        <span>SP</span>
-        <em>1 hotel</em>
+        <em>1 hotel <svg class="vt-ico" viewBox="0 0 24 24" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" d="M5 12h14M13 6l6 6-6 6"/></svg></em>
       </a>
     </div>
   </div>
 </section>
 
-<section class="vt-bloco vt-convite">
+<section class="vt-bloco">
   <div class="wrap">
-    <h2>Tem um hotel pet e quer aparecer aqui?</h2>
-    <p>
-      Hotéis que usam o Meu Pet Hoje podem pedir sua vaga na vitrine pelo
-      próprio app, em Configurações. A publicação passa pela nossa conferência.
-    </p>
-    <a class="btn btn-wa" href="https://wa.me/13129897348?text=Ol%C3%A1!%20Tenho%20um%20hotel%20pet%20e%20quero%20aparecer%20na%20vitrine%20do%20Meu%20Pet%20Hoje."><svg><use href="#i-wa"/></svg> Falar com a gente</a>
+    <h2 class="vt-titulo-bloco">Todos os hotéis</h2>
+    <div class="vt-lista">
+      <a class="vt-card" href="/hoteis/sao-paulo/cabana-pet-hotel">
+        <span class="vt-card-capa vt-tom-salvia">
+          <span class="vt-capa-patas" aria-hidden="true"></span>
+          <span class="vt-selo"><svg class="vt-ico" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="m12 1.8 2.6 1.9 3.2-.2 1 3.1 2.6 1.9-1 3.1 1 3.1-2.6 1.9-1 3.1-3.2-.2L12 22.2l-2.6-1.9-3.2.2-1-3.1-2.6-1.9 1-3.1-1-3.1 2.6-1.9 1-3.1 3.2.2L12 1.8Zm-1.2 13.9 5.6-5.6-1.4-1.4-4.2 4.2-2-2-1.4 1.4 3.4 3.4Z"/></svg> Usa o Meu Pet Hoje</span>
+        </span>
+        <span class="vt-card-corpo">
+          <span class="vt-card-avatar vt-mono" aria-hidden="true">C</span>
+          <strong>Cabana Pet Hotel</strong>
+          <span class="vt-card-local"><svg class="vt-ico" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 2a7 7 0 0 0-7 7c0 5.2 7 13 7 13s7-7.8 7-13a7 7 0 0 0-7-7Zm0 9.5A2.5 2.5 0 1 1 12 6.5a2.5 2.5 0 0 1 0 5Z"/></svg> São Paulo, SP</span>
+          <span class="vt-card-desc">Hotel e creche para cães em São Paulo, com espaço amplo, piscina e atividades ao longo do dia. A creche funciona de…</span>
+          <span class="vt-card-tags"><span>🛏️ Hospedagem</span><span>🎾 Creche (daycare)</span><span>🛁 Banho e tosa</span><span class="vt-mais">+1</span></span>
+          <span class="vt-card-ver">Ver hotel <svg class="vt-ico" viewBox="0 0 24 24" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" d="M5 12h14M13 6l6 6-6 6"/></svg></span>
+        </span>
+      </a>
+    </div>
+  </div>
+</section>
+
+<section class="vt-convite">
+  <div class="wrap">
+    <div class="vt-convite-caixa">
+      <div>
+        <span class="vt-app-kicker">Para donos de hotel e creche pet</span>
+        <h2>Seu hotel pet aqui, com página própria</h2>
+        <p>
+          Hotéis que usam o Meu Pet Hoje ganham uma página na vitrine, com
+          botão direto para o WhatsApp. Peça a sua pelo app, em Configurações.
+          A publicação passa pela nossa conferência.
+        </p>
+      </div>
+      <a class="btn btn-wa btn-lg" href="https://wa.me/13129897348?text=Ol%C3%A1!%20Tenho%20um%20hotel%20pet%20e%20quero%20aparecer%20na%20vitrine%20do%20Meu%20Pet%20Hoje."><svg><use href="#i-wa"/></svg> Quero aparecer aqui</a>
+    </div>
   </div>
 </section>
 
