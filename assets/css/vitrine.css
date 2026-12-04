@@ -1,218 +1,374 @@
 /* Vitrine de hotéis — páginas geradas por tools/gerar-vitrine.mjs
  *
  * Arquivo separado de propósito: nada aqui altera as páginas que já existem.
- * Usa só os tokens de site.css (--ink, --accent, --line, --radius...), então
- * claro e escuro funcionam sem uma única cor escrita à mão.
+ * Usa os tokens de site.css (--ink, --accent, --line, --radius...), então
+ * claro e escuro funcionam juntos.  As capas coloridas usam tons fixos da
+ * marca, que ficam bonitos nos dois temas.
  */
 
-/* ------------------------------------------------------------------ topo  */
-.vt-hero {
-  padding: 48px 0 32px;
-  border-bottom: 1px solid var(--line);
+/* ------------------------------------------------------------ tons ----- */
+/* Cada hotel/cidade recebe um tom pelo nome (ver tom() no gerador). */
+.vt-tom-coral   { --t1: #FF8A5C; --t2: #FF6040; --t3: #E2492A; }
+.vt-tom-pessego { --t1: #FFB37A; --t2: #FF8F5A; --t3: #F2683F; }
+.vt-tom-ambar   { --t1: #FFC768; --t2: #F5A43A; --t3: #E07F22; }
+.vt-tom-salvia  { --t1: #8CCBA8; --t2: #4FA37C; --t3: #2F7A58; }
+.vt-tom-ameixa  { --t1: #E38AA6; --t2: #C9577D; --t3: #9E3B63; }
+
+/* Padrão de patinhas, desenhado em SVG para não pesar a página. */
+.vt-capa-patas, .vt-hero-patas {
+  position: absolute; inset: 0; pointer-events: none;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='120' viewBox='0 0 120 120'%3E%3Cg fill='%23ffffff' fill-opacity='.16'%3E%3Cellipse cx='30' cy='38' rx='9' ry='11'/%3E%3Cellipse cx='14' cy='52' rx='7' ry='9'/%3E%3Cellipse cx='46' cy='52' rx='7' ry='9'/%3E%3Cellipse cx='22' cy='26' rx='6' ry='8'/%3E%3Cpath d='M30 56c-10 0-16 9-16 15 0 5 4 7 8 7 3 0 5-2 8-2s5 2 8 2c4 0 8-2 8-7 0-6-6-15-16-15z'/%3E%3C/g%3E%3Cg fill='%23ffffff' fill-opacity='.1' transform='translate(64 66) rotate(18)'%3E%3Cellipse cx='16' cy='8' rx='6' ry='8'/%3E%3Cellipse cx='4' cy='18' rx='5' ry='7'/%3E%3Cellipse cx='28' cy='18' rx='5' ry='7'/%3E%3Cpath d='M16 22c-8 0-12 7-12 11 0 4 3 5 6 5 2 0 4-1 6-1s4 1 6 1c3 0 6-1 6-5 0-4-4-11-12-11z'/%3E%3C/g%3E%3C/svg%3E");
+  background-size: 120px 120px;
 }
 
+.vt-ico { width: 1em; height: 1em; flex: none; vertical-align: -.12em; }
+
+/* Selo "Usa o Meu Pet Hoje" sobre as capas */
+.vt-selo {
+  position: absolute; top: 16px; left: 16px; z-index: 2;
+  display: inline-flex; align-items: center; gap: 6px;
+  background: rgba(255,255,255,.94); color: #2A1B14;
+  font-family: var(--display); font-weight: 700; font-size: 13px;
+  padding: 7px 12px 7px 9px; border-radius: 999px;
+  box-shadow: 0 6px 18px -8px rgba(40,15,5,.5);
+}
+.vt-selo .vt-ico { color: #1FAF55; width: 17px; height: 17px; }
+
+/* ---------------------------------------------------------- migalhas --- */
 .vt-migalhas {
-  font-size: .9rem;
-  color: var(--ink-faint);
-  margin-bottom: 20px;
-  display: flex;
-  flex-wrap: wrap;
-  gap: 8px;
-  align-items: center;
+  font-size: .9rem; color: var(--ink-faint); margin-bottom: 18px;
+  display: flex; flex-wrap: wrap; gap: 8px; align-items: center;
 }
-.vt-migalhas a { color: var(--ink-soft); text-decoration: none; }
-.vt-migalhas a:hover { color: var(--accent); text-decoration: underline; }
-.vt-migalhas [aria-current] { color: var(--ink); font-weight: 600; }
+.vt-migalhas a { color: var(--ink-soft); }
+.vt-migalhas a:hover { color: var(--accent-deep); text-decoration: underline; }
+.vt-migalhas [aria-current] { color: var(--ink); font-weight: 700; }
 
-.vt-cabeca {
-  display: flex;
-  align-items: center;
-  gap: 20px;
-  flex-wrap: wrap;
-}
-.vt-logo {
-  width: 88px; height: 88px;
-  border-radius: 20px;
-  object-fit: cover;
-  border: 1px solid var(--line);
-  background: var(--surface);
-  flex: none;
-}
+/* ============================================ PÁGINA DO HOTEL ========== */
+.vt-topo { padding: 26px 0 0; }
 
-.vt-hero h1 {
-  font-family: var(--display);
-  font-size: clamp(1.9rem, 5vw, 2.9rem);
-  line-height: 1.1;
-  margin: 0;
-  color: var(--ink);
-  text-wrap: balance;
+.vt-capa {
+  position: relative; overflow: hidden;
+  height: clamp(190px, 30vw, 330px);
+  border-radius: calc(var(--radius) + 6px);
+  background:
+    radial-gradient(120% 140% at 0% 0%, var(--t1) 0%, transparent 55%),
+    linear-gradient(135deg, var(--t2) 0%, var(--t3) 100%);
+  box-shadow: var(--shadow);
+}
+.vt-capa-img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.vt-capa-foto::after {
+  content: ""; position: absolute; inset: 0;
+  background: linear-gradient(180deg, rgba(0,0,0,.1) 0%, transparent 40%, rgba(30,10,4,.35) 100%);
+}
+.vt-capa-bolha { position: absolute; border-radius: 50%; background: rgba(255,255,255,.12); }
+.vt-capa-bolha.b1 { width: 380px; height: 380px; right: -110px; top: -170px; }
+.vt-capa-bolha.b2 { width: 240px; height: 240px; right: 18%; bottom: -150px; background: rgba(255,255,255,.08); }
+.vt-capa .vt-selo { top: auto; bottom: 18px; left: auto; right: 18px; }
+
+.vt-perfil {
+  position: relative; z-index: 2;
+  display: flex; align-items: flex-start; gap: 24px; flex-wrap: wrap;
+  padding: 0 28px;
+}
+.vt-avatar {
+  width: 136px; height: 136px; flex: none;
+  border-radius: 34px; object-fit: cover;
+  border: 6px solid var(--bg); background: var(--surface);
+  box-shadow: 0 18px 40px -18px rgba(74,40,24,.6);
+  margin-top: -68px;
+}
+.vt-mono {
+  display: grid; place-items: center;
+  font-family: var(--display); font-weight: 800; letter-spacing: -.03em;
+  color: #fff; font-size: 56px;
+  background: linear-gradient(145deg, #FF8A5C, #E2492A);
+}
+.vt-perfil-txt { flex: 1 1 280px; min-width: 0; padding-top: 18px; }
+.vt-perfil h1 {
+  font-size: clamp(2rem, 5.2vw, 3.3rem); line-height: 1.02; color: var(--ink);
 }
 .vt-local {
-  margin: 6px 0 0;
-  color: var(--ink-soft);
-  font-size: 1.05rem;
+  display: inline-flex; align-items: center; gap: 6px; margin-top: 10px;
+  background: var(--surface-2); color: var(--ink-soft); border: 1px solid var(--line);
+  font-weight: 700; font-size: .95rem; padding: 6px 14px 6px 11px; border-radius: 999px;
 }
-.vt-desc {
-  margin: 22px 0 26px;
-  max-width: 62ch;
-  color: var(--ink-soft);
-  font-size: 1.08rem;
-  line-height: 1.65;
-}
+.vt-local .vt-ico { color: var(--accent); }
+.vt-perfil-acao { padding-top: 26px; }
+.btn-lg { font-size: 17px; padding: 16px 30px; }
+.btn-lg svg { width: 22px; height: 22px; }
 
-/* Só o texto escrito pelo hotel respeita as quebras de linha dele.  Aplicar
-   isso ao .vt-desc geral fazia os textos do site quebrarem onde o código
-   quebrava, não onde a frase pedia. */
-.vt-desc-hotel { white-space: pre-line; }
+/* corpo em duas colunas: conteúdo + cartão de contato */
+.vt-corpo { padding: 40px 0 20px; }
+.vt-grade { display: grid; grid-template-columns: minmax(0, 1fr) 340px; gap: 28px; align-items: start; }
+.vt-principal { display: flex; flex-direction: column; gap: 22px; }
 
-/* --------------------------------------------------------------- blocos  */
-.vt-bloco { padding: 40px 0; }
-.vt-bloco + .vt-bloco { border-top: 1px solid var(--line); }
-.vt-bloco h2 {
-  font-family: var(--display);
-  font-size: clamp(1.3rem, 3vw, 1.7rem);
-  margin: 0 0 20px;
-  color: var(--ink);
-}
-
-/* ------------------------------------------------------------- serviços  */
-.vt-servicos {
-  list-style: none;
-  margin: 0; padding: 0;
-  display: flex;
-  flex-wrap: wrap;
-  gap: 10px;
-}
-.vt-servicos li {
-  background: var(--surface-2);
-  color: var(--ink);
-  border: 1px solid var(--line);
-  border-radius: 999px;
-  padding: 9px 18px;
-  font-size: .95rem;
-  font-weight: 600;
-}
-
-/* ---------------------------------------------------------------- fotos  */
-.vt-fotos {
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
-  gap: 14px;
-}
-.vt-fotos img {
-  width: 100%;
-  aspect-ratio: 4 / 3;
-  object-fit: cover;
-  border-radius: var(--radius);
-  border: 1px solid var(--line);
-  background: var(--surface-2);
-}
-
-/* ------------------------------------------------- lista de hotéis       */
-.vt-lista {
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
-  gap: 16px;
-}
-.vt-card {
-  display: flex;
-  gap: 16px;
-  align-items: flex-start;
-  padding: 20px;
-  background: var(--surface);
-  border: 1px solid var(--line);
-  border-radius: var(--radius);
-  text-decoration: none;
-  color: inherit;
-  transition: border-color .18s ease, transform .18s ease, box-shadow .18s ease;
-}
-.vt-card:hover {
-  border-color: var(--accent);
-  transform: translateY(-2px);
+.vt-cartao {
+  background: var(--surface); border: 1px solid var(--line);
+  border-radius: var(--radius); padding: 30px 30px 32px;
   box-shadow: var(--shadow-sm);
 }
-.vt-card img {
-  width: 64px; height: 64px;
-  border-radius: 16px;
-  object-fit: cover;
-  flex: none;
-  border: 1px solid var(--line);
+.vt-cartao h2 { font-size: clamp(1.3rem, 3vw, 1.6rem); margin: 0 0 16px; color: var(--ink); }
+/* Só o texto escrito pelo hotel respeita as quebras de linha dele. */
+.vt-desc-hotel { white-space: pre-line; color: var(--ink-soft); font-size: 1.08rem; line-height: 1.7; }
+
+.vt-servicos {
+  list-style: none; margin: 0; padding: 0;
+  display: grid; grid-template-columns: repeat(auto-fill, minmax(190px, 1fr)); gap: 12px;
 }
-.vt-card-sem {
-  width: 64px; height: 64px;
-  border-radius: 16px;
-  background: var(--surface-2);
-  display: grid; place-items: center;
-  font-size: 1.6rem;
-  flex: none;
+.vt-servicos li {
+  display: flex; align-items: center; gap: 12px;
+  background: var(--surface-2); border: 1px solid var(--line);
+  border-radius: 16px; padding: 14px 16px;
+  font-weight: 800; color: var(--ink); line-height: 1.25;
+  transition: transform .18s ease, border-color .18s ease;
 }
-.vt-card-txt { display: flex; flex-direction: column; gap: 5px; min-width: 0; }
-.vt-card-txt strong {
-  font-family: var(--display);
-  font-size: 1.12rem;
-  color: var(--ink);
-  line-height: 1.25;
+.vt-servicos li:hover { transform: translateY(-2px); border-color: var(--accent); }
+.vt-servico-ico {
+  width: 44px; height: 44px; flex: none; border-radius: 13px;
+  display: grid; place-items: center; font-size: 22px;
+  background: var(--surface); box-shadow: var(--shadow-sm);
 }
-.vt-card-local { font-size: .88rem; color: var(--ink-faint); }
-.vt-card-desc {
-  font-size: .94rem;
-  color: var(--ink-soft);
-  line-height: 1.5;
+
+.vt-fotos { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 12px; }
+.vt-fotos img {
+  width: 100%; aspect-ratio: 4 / 3; object-fit: cover;
+  border-radius: 16px; background: var(--surface-2);
 }
+
+/* cartão de contato que acompanha a rolagem */
+.vt-lateral { position: sticky; top: 92px; }
+.vt-contato {
+  background: var(--surface); border: 1px solid var(--line);
+  border-radius: var(--radius); padding: 26px;
+  box-shadow: var(--shadow);
+  position: relative; overflow: hidden;
+}
+.vt-contato::before {
+  content: ""; position: absolute; left: 0; right: 0; top: 0; height: 6px;
+  background: linear-gradient(90deg, #FF8A5C, #FF6040, #E2492A);
+}
+.vt-contato-titulo { font-family: var(--display); font-weight: 800; font-size: 1.3rem; line-height: 1.15; color: var(--ink); }
+.vt-contato-sub { color: var(--ink-soft); font-size: .95rem; margin: 8px 0 18px; line-height: 1.5; }
+.vt-contato-lista {
+  list-style: none; padding: 18px 0 0; margin: 18px 0 0;
+  border-top: 1px dashed var(--line-strong);
+  display: flex; flex-direction: column; gap: 10px;
+  font-size: .93rem; font-weight: 700; color: var(--ink-soft);
+}
+
+/* faixa do app — o que faz este hotel se destacar */
+.vt-app { padding: 36px 0; }
+.vt-app-grade {
+  display: grid; grid-template-columns: 1.15fr .85fr; gap: 40px; align-items: center;
+  background:
+    radial-gradient(90% 120% at 100% 0%, rgba(255,138,92,.35), transparent 60%),
+    linear-gradient(150deg, #2A1B14 0%, #3A2219 100%);
+  color: #FBEFE7; border-radius: calc(var(--radius) + 8px);
+  padding: 52px 56px; position: relative; overflow: hidden;
+}
+.vt-app-kicker {
+  display: inline-block; font-family: var(--display); font-weight: 700; font-size: 12.5px;
+  letter-spacing: .14em; text-transform: uppercase;
+  color: #FF9B78; margin-bottom: 12px;
+}
+.vt-app h2 { font-size: clamp(1.7rem, 3.6vw, 2.5rem); color: #fff; }
+.vt-app-txt p { color: #E3CBBE; margin: 16px 0 18px; font-size: 1.05rem; line-height: 1.65; max-width: 52ch; }
+.vt-app-lista { list-style: none; padding: 0; margin: 0 0 24px; display: flex; flex-direction: column; gap: 10px; }
+.vt-app-lista li { position: relative; padding-left: 32px; color: #F3DED3; }
+.vt-app-lista li::before {
+  content: "✓"; position: absolute; left: 0; top: 1px;
+  width: 22px; height: 22px; border-radius: 50%; display: grid; place-items: center;
+  background: #FF6040; color: #fff; font-size: 13px; font-weight: 900;
+}
+.vt-app-lista b { color: #fff; }
+.vt-app-link { display: inline-flex; align-items: center; gap: 8px; font-family: var(--display); font-weight: 700; color: #FF9B78; }
+.vt-app-link:hover { color: #fff; }
+
+.vt-app-telas { position: relative; display: flex; justify-content: center; min-height: 380px; }
+.vt-celular {
+  width: 220px; aspect-ratio: 9 / 19.5; border-radius: 36px; padding: 9px;
+  background: #120a07; box-shadow: 0 30px 60px -20px rgba(0,0,0,.7), 0 0 0 1px rgba(255,255,255,.08);
+  transform: rotate(4deg); margin-bottom: -110px;
+}
+.vt-celular img { width: 100%; height: 100%; object-fit: cover; object-position: top; border-radius: 28px; display: block; }
+.vt-notif {
+  position: absolute; left: -10px; top: 70px; max-width: 250px;
+  display: flex; align-items: center; gap: 10px;
+  background: rgba(255,255,255,.97); color: #2A1B14;
+  border-radius: 18px; padding: 11px 14px; font-size: 13px; line-height: 1.35;
+  box-shadow: 0 18px 40px -14px rgba(0,0,0,.6);
+  animation: vt-flutua 4.5s ease-in-out infinite;
+}
+.vt-notif img { width: 36px; height: 36px; border-radius: 9px; flex: none; }
+@keyframes vt-flutua { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-8px); } }
+
+/* chamada final */
+.vt-final { padding: 24px 0 64px; text-align: center; }
+.vt-final .wrap {
+  background:
+    radial-gradient(80% 140% at 0% 0%, #FF9B78 0%, transparent 55%),
+    linear-gradient(135deg, #FF6040, #E2492A);
+  color: #fff; border-radius: calc(var(--radius) + 8px);
+  padding: 52px 28px; max-width: calc(var(--maxw) - 48px);
+  position: relative; overflow: hidden;
+}
+.vt-final h2 { font-size: clamp(1.6rem, 3.6vw, 2.3rem); color: #fff; }
+.vt-final p { opacity: .92; margin: 12px auto 24px; font-size: 1.06rem; max-width: 46ch; }
+.vt-final .btn-wa { background: #fff; color: #17944a; box-shadow: 0 14px 30px -12px rgba(60,10,0,.55); }
+.vt-final .btn-wa:hover { background: #F2FFF6; }
+
+/* barra fixa de WhatsApp no celular */
+.vt-barra-zap { display: none; }
+.vt-pagina-hotel .wa-fab { display: none; }
+
+/* ======================================= LISTA E CIDADES ================ */
+.vt-hero {
+  position: relative; overflow: hidden;
+  padding: 54px 0 58px; margin-bottom: 8px;
+  background:
+    radial-gradient(70% 120% at 100% 0%, rgba(255,138,92,.22), transparent 60%),
+    radial-gradient(60% 100% at 0% 100%, rgba(240,163,56,.16), transparent 60%),
+    var(--surface-2);
+  border-bottom: 1px solid var(--line);
+}
+.vt-hero .vt-hero-patas { opacity: .9; filter: invert(48%) sepia(60%) saturate(800%) hue-rotate(335deg); opacity: .35; }
+.vt-hero .wrap { position: relative; }
+.vt-chip {
+  display: inline-flex; align-items: center; gap: 7px;
+  background: var(--surface); border: 1px solid var(--line);
+  color: var(--accent-deep); font-family: var(--display); font-weight: 700; font-size: 14px;
+  padding: 7px 14px; border-radius: 999px; box-shadow: var(--shadow-sm); margin-bottom: 18px;
+}
+.vt-hero h1 { font-size: clamp(2.1rem, 5.6vw, 3.6rem); line-height: 1.02; color: var(--ink); max-width: 18ch; }
+.vt-hero h1 em { font-style: normal; color: var(--accent); }
+.vt-desc { margin: 18px 0 0; max-width: 60ch; color: var(--ink-soft); font-size: 1.12rem; line-height: 1.65; }
+
+.vt-bloco { padding: 40px 0 16px; }
+.vt-titulo-bloco { font-size: clamp(1.4rem, 3vw, 1.85rem); margin: 0 0 20px; color: var(--ink); }
+
+.vt-lista { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 22px; }
+.vt-card {
+  display: flex; flex-direction: column;
+  background: var(--surface); border: 1px solid var(--line);
+  border-radius: calc(var(--radius) + 2px); overflow: hidden; color: inherit;
+  box-shadow: var(--shadow-sm);
+  transition: transform .22s ease, box-shadow .22s ease, border-color .22s ease;
+}
+.vt-card:hover { transform: translateY(-5px); box-shadow: var(--shadow); border-color: var(--accent); }
+.vt-card-capa {
+  position: relative; display: block; height: 128px; overflow: hidden;
+  background:
+    radial-gradient(120% 160% at 0% 0%, var(--t1) 0%, transparent 55%),
+    linear-gradient(135deg, var(--t2), var(--t3));
+}
+.vt-card-foto { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; transition: transform .4s ease; }
+.vt-card:hover .vt-card-foto { transform: scale(1.05); }
+.vt-card-capa .vt-selo { top: 12px; left: auto; right: 12px; font-size: 12px; padding: 6px 10px 6px 8px; }
+.vt-card-corpo { position: relative; display: flex; flex-direction: column; gap: 7px; padding: 0 22px 22px; flex: 1; }
+.vt-card-avatar {
+  width: 76px; height: 76px; border-radius: 22px; margin-top: -38px; margin-bottom: 6px;
+  border: 4px solid var(--surface); object-fit: cover; background: var(--surface);
+  box-shadow: 0 10px 24px -12px rgba(74,40,24,.6);
+}
+.vt-card-avatar.vt-mono {
+  display: grid; font-size: 30px;
+  background: linear-gradient(145deg, #FF8A5C, #E2492A); color: #fff;
+}
+.vt-card-corpo strong { font-family: var(--display); font-weight: 800; font-size: 1.3rem; line-height: 1.15; color: var(--ink); }
+.vt-card-local { display: inline-flex; align-items: center; gap: 5px; font-size: .9rem; font-weight: 700; color: var(--ink-faint); }
+.vt-card-local .vt-ico { color: var(--accent); }
+.vt-card-desc { font-size: .95rem; color: var(--ink-soft); line-height: 1.5; }
 .vt-card-tags { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 4px; }
 .vt-card-tags span {
-  font-size: .76rem;
-  font-weight: 600;
-  background: var(--accent-weak);
-  color: var(--accent-deep);
-  border-radius: 999px;
-  padding: 4px 10px;
+  font-size: .78rem; font-weight: 800;
+  background: var(--accent-weak); color: var(--accent-deep);
+  border-radius: 999px; padding: 5px 10px;
 }
+.vt-card-tags .vt-mais { background: var(--surface-2); color: var(--ink-soft); }
+.vt-card-ver {
+  margin-top: auto; padding-top: 14px;
+  display: inline-flex; align-items: center; gap: 7px;
+  font-family: var(--display); font-weight: 700; color: var(--accent-deep);
+}
+.vt-card:hover .vt-card-ver .vt-ico { transform: translateX(4px); }
+.vt-card-ver .vt-ico { transition: transform .2s ease; }
 
-/* -------------------------------------------------------------- cidades  */
-.vt-cidades {
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(190px, 1fr));
-  gap: 14px;
-}
+.vt-cidades { display: grid; grid-template-columns: repeat(auto-fill, minmax(210px, 1fr)); gap: 16px; }
 .vt-cidade {
-  display: flex;
-  flex-direction: column;
-  gap: 3px;
-  padding: 20px;
-  background: var(--surface);
-  border: 1px solid var(--line);
-  border-radius: var(--radius);
-  text-decoration: none;
-  transition: border-color .18s ease, transform .18s ease;
+  position: relative; overflow: hidden;
+  display: flex; flex-direction: column; gap: 2px;
+  padding: 22px 22px 20px; min-height: 140px; justify-content: flex-end;
+  border-radius: var(--radius); color: #fff;
+  background:
+    radial-gradient(120% 140% at 0% 0%, var(--t1) 0%, transparent 55%),
+    linear-gradient(135deg, var(--t2), var(--t3));
+  box-shadow: var(--shadow-sm);
+  transition: transform .22s ease, box-shadow .22s ease;
 }
-.vt-cidade:hover { border-color: var(--accent); transform: translateY(-2px); }
-.vt-cidade strong {
-  font-family: var(--display);
-  font-size: 1.15rem;
-  color: var(--ink);
+.vt-cidade::after {
+  content: ""; position: absolute; width: 160px; height: 160px; border-radius: 50%;
+  right: -50px; top: -70px; background: rgba(255,255,255,.14);
 }
-.vt-cidade span { font-size: .82rem; color: var(--ink-faint); text-transform: uppercase; letter-spacing: .04em; }
-.vt-cidade em { font-style: normal; font-size: .9rem; color: var(--accent-deep); font-weight: 600; margin-top: 6px; }
+.vt-cidade:hover { transform: translateY(-4px); box-shadow: var(--shadow); }
+.vt-cidade-uf {
+  position: absolute; top: 16px; left: 18px;
+  font-family: var(--display); font-weight: 700; font-size: 12px; letter-spacing: .12em;
+  background: rgba(255,255,255,.22); padding: 4px 9px; border-radius: 8px;
+}
+.vt-cidade strong { font-family: var(--display); font-weight: 800; font-size: 1.45rem; line-height: 1.1; }
+.vt-cidade em { font-style: normal; font-weight: 800; font-size: .95rem; opacity: .95; display: inline-flex; align-items: center; gap: 6px; }
 
-/* ----------------------------------------------- chamadas no fim da página */
-.vt-acompanhe, .vt-convite { background: var(--surface-2); }
-.vt-acompanhe p, .vt-convite p {
-  max-width: 58ch;
-  color: var(--ink-soft);
-  line-height: 1.65;
-  margin: 0 0 22px;
+/* convite para donos de hotel */
+.vt-convite { padding: 40px 0 64px; }
+.vt-convite-caixa {
+  display: flex; align-items: center; justify-content: space-between; gap: 28px; flex-wrap: wrap;
+  background:
+    radial-gradient(90% 120% at 100% 0%, rgba(255,138,92,.35), transparent 60%),
+    linear-gradient(150deg, #2A1B14 0%, #3A2219 100%);
+  color: #FBEFE7; border-radius: calc(var(--radius) + 8px); padding: 44px 48px;
+}
+.vt-convite-caixa > div { flex: 1 1 380px; }
+.vt-convite h2 { color: #fff; font-size: clamp(1.5rem, 3.2vw, 2.1rem); }
+.vt-convite p { color: #E3CBBE; margin-top: 12px; line-height: 1.65; max-width: 56ch; }
+
+/* ======================================================== responsivo === */
+@media (max-width: 900px) {
+  .vt-grade { grid-template-columns: 1fr; }
+  .vt-lateral { position: static; }
+  .vt-app-grade { grid-template-columns: 1fr; padding: 40px 28px 0; gap: 10px; }
+  .vt-app-telas { min-height: 300px; overflow: hidden; }
+  .vt-celular { margin-bottom: -150px; }
+  .vt-notif { left: 4px; top: 30px; }
 }
 
-/* Botão grande: site.css tem btn-sm, mas não a versão grande que a página do
-   hotel pede para o contato por WhatsApp. */
-.btn-lg {
-  font-size: 1.05rem;
-  padding: 15px 28px;
-}
-
-@media (max-width: 560px) {
-  .vt-hero { padding: 32px 0 24px; }
-  .vt-logo { width: 68px; height: 68px; border-radius: 16px; }
+@media (max-width: 640px) {
+  .vt-topo { padding-top: 16px; }
+  .vt-capa { border-radius: var(--radius); }
+  .vt-perfil { padding: 0 6px; gap: 6px 14px; }
+  .vt-avatar { width: 104px; height: 104px; border-radius: 28px; border-width: 5px; margin-top: -56px; }
+  .vt-perfil-txt { flex-basis: 100%; padding-top: 4px; }
+  .vt-mono { font-size: 44px; }
+  .vt-perfil-acao { display: none; }   /* a barra fixa faz esse papel */
+  .vt-cartao { padding: 22px 20px 24px; }
+  .vt-servicos { grid-template-columns: 1fr 1fr; gap: 10px; }
+  .vt-servicos li { flex-direction: column; align-items: flex-start; gap: 8px; padding: 12px; font-size: .92rem; }
+  .vt-final { padding-bottom: 110px; }
+  .vt-final .wrap { padding: 40px 22px; border-radius: var(--radius); margin: 0 16px; width: auto; }
+  .vt-convite-caixa { padding: 32px 24px; }
+  .vt-convite .btn { width: 100%; }
+  .vt-hero { padding: 36px 0 40px; }
   .vt-lista, .vt-cidades { grid-template-columns: 1fr; }
+
+  .vt-barra-zap {
+    display: flex; align-items: center; justify-content: space-between; gap: 12px;
+    position: fixed; left: 10px; right: 10px; bottom: 10px; z-index: 90;
+    background: color-mix(in srgb, var(--surface) 92%, transparent);
+    backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px);
+    border: 1px solid var(--line); border-radius: 20px;
+    padding: 10px 10px 10px 16px; box-shadow: 0 16px 40px -14px rgba(40,15,5,.55);
+  }
+  .vt-barra-zap span { display: flex; flex-direction: column; min-width: 0; line-height: 1.2; }
+  .vt-barra-zap b { font-family: var(--display); font-size: .98rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .vt-barra-zap small { color: var(--ink-faint); font-size: .8rem; font-weight: 700; }
+  .vt-barra-zap .btn { flex: none; }
 }
