@@ -1,0 +1,200 @@
+/* Selo Hotel Transparente — estilos da página do prêmio.
+   Herda cores, fontes e o menu de site.css/vitrine.css; aqui só o que é
+   próprio desta página. */
+
+.pr-main {
+  max-width: 760px;
+  margin: 0 auto;
+  padding: 0 20px 72px;
+}
+
+.pr-main .vt-hero {
+  padding: 48px 0 8px;
+  text-align: left;
+}
+
+.pr-main .vt-eyebrow {
+  font-size: 0.78rem;
+  font-weight: 800;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: #ff6040;
+  margin: 0 0 10px;
+}
+
+.pr-main .vt-hero h1 {
+  font-size: clamp(2rem, 6vw, 2.9rem);
+  line-height: 1.12;
+  margin: 0 0 14px;
+  text-wrap: balance;
+}
+
+.pr-main .vt-sub {
+  font-size: 1.06rem;
+  line-height: 1.6;
+  color: var(--muted, #78716c);
+  margin: 0;
+  max-width: 54ch;
+}
+
+.pr-bloco {
+  margin-top: 44px;
+}
+
+.pr-bloco h2 {
+  font-size: 1.22rem;
+  margin: 0 0 12px;
+}
+
+.pr-bloco p {
+  line-height: 1.68;
+  margin: 0 0 12px;
+}
+
+.pr-destaque {
+  padding: 16px 18px;
+  border-radius: 14px;
+  background: #fff4f1;
+  border: 1px solid #ffd5c8;
+  line-height: 1.7;
+}
+
+.pr-nota {
+  font-size: 0.92rem;
+  color: var(--muted, #78716c);
+  border-left: 3px solid #ffd5c8;
+  padding-left: 14px;
+  margin-top: 14px;
+}
+
+/* critérios --------------------------------------------------------------- */
+
+.pr-criterios {
+  list-style: none;
+  margin: 18px 0 0;
+  padding: 0;
+  display: grid;
+  gap: 14px;
+}
+
+.pr-criterios li {
+  display: flex;
+  gap: 16px;
+  align-items: flex-start;
+  padding: 16px 18px;
+  border: 1px solid var(--linha, #e7e5e4);
+  border-radius: 14px;
+  background: #fff;
+}
+
+.pr-peso {
+  flex: 0 0 auto;
+  min-width: 2.4ch;
+  font-weight: 800;
+  font-size: 1.3rem;
+  color: #ff6040;
+  font-variant-numeric: tabular-nums;
+}
+
+.pr-criterios b {
+  display: block;
+  margin-bottom: 2px;
+}
+
+.pr-criterios p {
+  margin: 0;
+  font-size: 0.95rem;
+  color: var(--muted, #78716c);
+  line-height: 1.6;
+}
+
+/* requisitos e datas ------------------------------------------------------ */
+
+.pr-reqs,
+.pr-premio,
+.pr-lista {
+  margin: 16px 0 0;
+  padding-left: 22px;
+  line-height: 1.9;
+}
+
+.pr-reqs b {
+  color: #ff6040;
+}
+
+.pr-datas {
+  list-style: none;
+  margin: 16px 0 0;
+  padding: 0;
+  display: grid;
+  gap: 1px;
+  background: var(--linha, #e7e5e4);
+  border: 1px solid var(--linha, #e7e5e4);
+  border-radius: 14px;
+  overflow: hidden;
+}
+
+.pr-datas li {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 18px;
+  align-items: baseline;
+  padding: 13px 18px;
+  background: #fff;
+}
+
+.pr-datas b {
+  min-width: 11ch;
+  font-variant-numeric: tabular-nums;
+}
+
+.pr-datas span {
+  color: var(--muted, #78716c);
+}
+
+/* chamada final ----------------------------------------------------------- */
+
+.pr-cta {
+  margin-top: 52px;
+  padding: 32px 26px;
+  border-radius: 18px;
+  background: #fff4f1;
+  border: 1px solid #ffd5c8;
+  text-align: center;
+}
+
+.pr-cta h2 {
+  margin: 0 0 8px;
+}
+
+.pr-cta p {
+  margin: 0 0 20px;
+  color: var(--muted, #78716c);
+}
+
+.pr-botao {
+  display: inline-block;
+  padding: 13px 26px;
+  border-radius: 999px;
+  background: #ff6040;
+  color: #fff;
+  font-weight: 700;
+  text-decoration: none;
+}
+
+.pr-botao:hover,
+.pr-botao:focus-visible {
+  background: #e8502e;
+}
+
+@media (prefers-color-scheme: dark) {
+  .pr-criterios li,
+  .pr-datas li {
+    background: var(--cartao, #1c1917);
+  }
+  .pr-destaque,
+  .pr-cta {
+    background: rgba(255, 96, 64, 0.1);
+    border-color: rgba(255, 96, 64, 0.32);
+  }
+}
