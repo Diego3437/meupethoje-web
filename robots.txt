@@ -1,4 +1,9 @@
 User-agent: *
 Allow: /
+# /ver/ mostra fotos de um animal de um cliente real, protegidas por um
+# token secreto na URL.  A página já manda noindex, mas o robots é a
+# tranca que não depende de o robô ler o HTML.
+Disallow: /ver/
+Disallow: /convite/
 
 Sitemap: https://meupethoje.com.br/sitemap.xml

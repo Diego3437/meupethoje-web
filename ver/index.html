@@ -1,0 +1,309 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>O dia do seu pet — Meu Pet Hoje</title>
+<meta name="description" content="Acompanhe o dia do seu pet durante a hospedagem: fotos, refeições e passeios." />
+<!--
+  noindex é obrigatório, não é preferência.  Esta página mostra fotos de
+  um animal de um cliente real.  O link é secreto por ser inadivinhável;
+  se o Google indexar, deixa de ser secreto.
+-->
+<meta name="robots" content="noindex, nofollow" />
+<meta name="referrer" content="no-referrer" />
+<meta name="theme-color" content="#FF6040" />
+<link rel="icon" href="/favicon.ico" sizes="any" />
+<link rel="icon" type="image/png" sizes="32x32" href="/assets/img/favicon-32.png" />
+<link rel="apple-touch-icon" href="/assets/img/apple-touch-icon.png" />
+<link rel="stylesheet" href="/assets/css/site.css?v=4" />
+<style>
+  /* Esta página é aberta no WhatsApp, no celular, por quem está com
+     saudade do cachorro.  Então: foto grande, pouco texto, nada de menu
+     de produto.  A navegação do site é para hotéis; aqui atrapalharia. */
+  .vp { max-width: 620px; margin: 0 auto; padding: 22px 18px 64px; }
+
+  .vp-topo { display: flex; align-items: center; gap: 14px; margin-bottom: 6px; }
+  .vp-foto {
+    width: 74px; height: 74px; border-radius: 50%; object-fit: cover;
+    background: var(--surface-2); flex: none;
+    border: 3px solid var(--surface); box-shadow: var(--shadow-sm);
+  }
+  .vp-foto-vazia { display: grid; place-items: center; font-size: 34px; }
+  .vp-nome { font-family: var(--display); font-size: clamp(1.6rem, 6vw, 2.1rem); margin: 0; color: var(--ink); line-height: 1.15; }
+  .vp-onde { color: var(--ink-soft); font-size: .95rem; margin: 2px 0 0; }
+
+  .vp-faixa {
+    display: inline-flex; align-items: center; gap: 7px;
+    background: var(--sage-weak); color: var(--sage);
+    border-radius: 999px; padding: 5px 13px;
+    font-size: .84rem; font-weight: 700;
+    margin: 14px 0 26px;
+  }
+  .vp-faixa.fim { background: var(--surface-2); color: var(--ink-soft); }
+  .vp-bolinha { width: 7px; height: 7px; border-radius: 50%; background: currentColor; }
+
+  .vp-dia {
+    font-family: var(--display); font-size: .82rem; letter-spacing: .09em;
+    text-transform: uppercase; color: var(--ink-faint);
+    margin: 30px 0 12px; padding-bottom: 8px; border-bottom: 1px solid var(--line);
+  }
+  .vp-dia:first-of-type { margin-top: 0; }
+
+  .vp-card {
+    background: var(--surface); border: 1px solid var(--line);
+    border-radius: var(--radius); padding: 16px 18px;
+    margin-bottom: 14px; box-shadow: var(--shadow-sm);
+  }
+  .vp-cab { display: flex; align-items: center; gap: 9px; }
+  .vp-emoji { font-size: 20px; line-height: 1; }
+  .vp-tipo { font-weight: 700; color: var(--ink); font-size: .97rem; }
+  .vp-hora { margin-left: auto; color: var(--ink-faint); font-size: .84rem; font-variant-numeric: tabular-nums; }
+  .vp-texto { color: var(--ink-soft); line-height: 1.6; margin: 10px 0 0; white-space: pre-wrap; }
+
+  .vp-midias { display: grid; gap: 8px; margin-top: 13px; }
+  .vp-midias.duas { grid-template-columns: 1fr 1fr; }
+  .vp-midias img, .vp-midias video {
+    width: 100%; border-radius: 14px; display: block;
+    background: var(--surface-2); max-height: 72vh; object-fit: cover;
+  }
+
+  .vp-aviso { text-align: center; padding: 54px 10px; }
+  .vp-aviso .e { font-size: 50px; line-height: 1; }
+  .vp-aviso h1 { font-family: var(--display); font-size: 1.45rem; margin: 16px 0 8px; color: var(--ink); }
+  .vp-aviso p { color: var(--ink-soft); max-width: 40ch; margin: 0 auto; line-height: 1.6; }
+
+  .vp-vazio { text-align: center; color: var(--ink-soft); padding: 40px 10px; line-height: 1.6; }
+
+  /* O convite para baixar o app fica no PÉ e discreto, de propósito.
+     A razão desta página existir é que pedir instalação na porta de
+     entrada afasta o tutor de hotel.  Quem rolou até aqui já viu o que
+     veio ver — aí o convite é oferta, não pedágio. */
+  .vp-app {
+    margin-top: 38px; padding: 22px; text-align: center;
+    background: var(--surface-2); border-radius: var(--radius);
+  }
+  .vp-app p { color: var(--ink-soft); margin: 0 0 14px; font-size: .95rem; line-height: 1.55; }
+  .vp-app .lojas { display: flex; gap: 10px; justify-content: center; flex-wrap: wrap; }
+
+  .vp-rodape { text-align: center; color: var(--ink-faint); font-size: .8rem; margin-top: 26px; line-height: 1.6; }
+  .vp-rodape a { color: var(--ink-faint); }
+
+  .vp-carregando { text-align: center; padding: 70px 10px; color: var(--ink-faint); }
+</style>
+</head>
+<body>
+
+<header class="vp" style="padding-bottom:0">
+  <a class="brand" href="/" aria-label="Meu Pet Hoje">
+    <img src="/assets/img/logo-96.png" width="30" height="30" alt="" /> Meu Pet Hoje
+  </a>
+</header>
+
+<main class="vp" id="conteudo">
+  <div class="vp-carregando" id="carregando">Carregando…</div>
+</main>
+
+<script>
+(function () {
+  'use strict';
+
+  var API  = 'https://dvgntkyhrjfrvnbkghhf.supabase.co/rest/v1/rpc/ver_pet';
+  var CHAVE = 'sb_publishable_aOO9KJl7KL2e0feXlFjlHA_RK8S-YOx';
+
+  // O mesmo mapa do app (constants/update-types.ts).  Repetido aqui de
+  // propósito: o site é estático e não compartilha código com o app, e
+  // um rótulo errado na página do tutor é pior que a duplicação.
+  var TIPOS = {
+    feeding:     ['🍖', 'Alimentação'],
+    walk:        ['🌳', 'Passeio'],
+    medication:  ['💊', 'Medicação'],
+    bath:        ['🛁', 'Banho'],
+    rest:        ['😴', 'Descanso'],
+    photo:       ['📸', 'Foto'],
+    video:       ['🎥', 'Vídeo'],
+    poop:        ['💩', 'Cocô'],
+    pee:         ['💧', 'Xixi'],
+    observation: ['📝', 'Observação'],
+    wake:        ['🐾', 'Acordou'],
+    play:        ['🎾', 'Brincadeira'],
+    arrival:     ['🏠', 'Chegada'],
+    departure:   ['👋', 'Saída']
+  };
+
+  var LOJAS =
+    '<div class="lojas">' +
+    '<a class="btn btn-primary btn-sm" href="https://apps.apple.com/app/id6774032771">iPhone</a>' +
+    '<a class="btn btn-primary btn-sm" href="https://play.google.com/store/apps/details?id=com.meupethoje.app">Android</a>' +
+    '</div>';
+
+  var alvo = document.getElementById('conteudo');
+
+  function esc(s) {
+    return String(s == null ? '' : s)
+      .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+  }
+
+  function aviso(emoji, titulo, texto, comLojas) {
+    alvo.innerHTML =
+      '<div class="vp-aviso"><div class="e">' + emoji + '</div>' +
+      '<h1>' + esc(titulo) + '</h1><p>' + esc(texto) + '</p>' +
+      (comLojas ? '<div style="margin-top:20px">' + LOJAS + '</div>' : '') +
+      '</div>';
+  }
+
+  // Data e hora SEMPRE no fuso do Brasil.  O tutor pode abrir o link de
+  // qualquer lugar, e "15:40" tem que ser a hora do hotel, não a dele.
+  function parteBR(iso, opcoes) {
+    try {
+      opcoes.timeZone = 'America/Sao_Paulo';
+      return new Intl.DateTimeFormat('pt-BR', opcoes).format(new Date(iso));
+    } catch (e) { return ''; }
+  }
+
+  var hojeBR = parteBR(new Date().toISOString(), { year: 'numeric', month: '2-digit', day: '2-digit' });
+
+  function rotuloDoDia(iso) {
+    var d = parteBR(iso, { year: 'numeric', month: '2-digit', day: '2-digit' });
+    if (d === hojeBR) return 'Hoje';
+    var ontem = new Date(Date.now() - 86400000).toISOString();
+    if (d === parteBR(ontem, { year: 'numeric', month: '2-digit', day: '2-digit' })) return 'Ontem';
+    return parteBR(iso, { weekday: 'long', day: 'numeric', month: 'long' });
+  }
+
+  // Data só com dia e mês: o tutor sabe o ano em que está.
+  function diaCurto(dataTexto) {
+    if (!dataTexto) return '';
+    var p = String(dataTexto).split('-');
+    if (p.length < 3) return '';
+    return p[2] + '/' + p[1];
+  }
+
+  function desenha(d) {
+    var pet   = d.pet || {};
+    var hotel = (d.hotel && d.hotel.nome) || 'O hotel';
+    var est   = d.estadia || {};
+    var regs  = d.registros || [];
+
+    var foto = pet.foto
+      ? '<img class="vp-foto" src="' + esc(pet.foto) + '" alt="" />'
+      : '<div class="vp-foto vp-foto-vazia">' + (pet.especie === 'cat' ? '🐱' : '🐶') + '</div>';
+
+    var desde = diaCurto(est.entrada);
+    var linhaOnde = est.modalidade === 'creche'
+      ? 'Passando o dia no ' + esc(hotel)
+      : (est.em_curso
+          ? 'Hospedado no ' + esc(hotel) + (desde ? ' desde ' + desde : '')
+          : 'Esteve no ' + esc(hotel) + (desde ? ' a partir de ' + desde : ''));
+
+    var faixa = est.em_curso
+      ? '<div class="vp-faixa"><span class="vp-bolinha"></span>Está no hotel agora</div>'
+      : '<div class="vp-faixa fim">Estadia encerrada</div>';
+
+    var corpo = '';
+    if (!regs.length) {
+      corpo = '<div class="vp-vazio">Ainda não há novidades por aqui.<br />' +
+              'Assim que o hotel registrar algo, aparece nesta página — ' +
+              'é só voltar neste mesmo link.</div>';
+    } else {
+      var diaAtual = '';
+      for (var i = 0; i < regs.length; i++) {
+        var r = regs[i];
+        var dia = rotuloDoDia(r.quando);
+        if (dia !== diaAtual) {
+          diaAtual = dia;
+          corpo += '<div class="vp-dia">' + esc(dia) + '</div>';
+        }
+
+        var t = TIPOS[r.tipo] || ['🐾', 'Novidade'];
+        var midias = r.midias || [];
+        var htmlMidias = '';
+        if (midias.length) {
+          htmlMidias = '<div class="vp-midias' + (midias.length === 2 ? ' duas' : '') + '">';
+          for (var k = 0; k < midias.length; k++) {
+            var m = midias[k];
+            htmlMidias += m.tipo === 'video'
+              ? '<video src="' + esc(m.url) + '" controls playsinline preload="metadata"></video>'
+              : '<img src="' + esc(m.url) + '" alt="" loading="lazy" />';
+          }
+          htmlMidias += '</div>';
+        }
+
+        var texto = r.descricao || r.titulo || '';
+
+        corpo +=
+          '<div class="vp-card">' +
+            '<div class="vp-cab">' +
+              '<span class="vp-emoji">' + t[0] + '</span>' +
+              '<span class="vp-tipo">' + esc(t[1]) + '</span>' +
+              '<span class="vp-hora">' + parteBR(r.quando, { hour: '2-digit', minute: '2-digit' }) + '</span>' +
+            '</div>' +
+            (texto ? '<p class="vp-texto">' + esc(texto) + '</p>' : '') +
+            htmlMidias +
+          '</div>';
+      }
+    }
+
+    alvo.innerHTML =
+      '<div class="vp-topo">' + foto +
+        '<div><h1 class="vp-nome">' + esc(pet.nome || 'Seu pet') + '</h1>' +
+        '<p class="vp-onde">' + linhaOnde + '</p></div>' +
+      '</div>' +
+      faixa + corpo +
+      '<div class="vp-app">' +
+        '<p>Quer receber um aviso no celular toda vez que o hotel postar algo novo?<br />' +
+        'O app avisa na hora — e guarda tudo.</p>' + LOJAS +
+      '</div>' +
+      '<p class="vp-rodape">Esta página é privada e some depois que a estadia termina.<br />' +
+      'Enviada por <strong>' + esc(hotel) + '</strong> pelo Meu Pet Hoje · ' +
+      '<a href="/privacidade.html">Privacidade</a></p>';
+
+    document.title = (pet.nome ? pet.nome + ' — ' : '') + 'Meu Pet Hoje';
+  }
+
+  // O token vem de /ver/?t=TOKEN.  O GitHub Pages não resolve
+  // /ver/TOKEN como rota, mesma limitação já anotada em /convite/.
+  var token = new URLSearchParams(location.search).get('t') || '';
+  var m = location.pathname.match(/\/ver\/([A-Za-z0-9]{20,100})/);
+  if (!token && m) token = m[1];
+
+  if (!/^[A-Za-z0-9]{20,100}$/.test(token)) {
+    aviso('🔗', 'Esse link não está completo',
+          'Abra o link exatamente como o hotel te mandou — às vezes ele quebra ao ser copiado. Se continuar assim, peça para o hotel mandar de novo.', false);
+    return;
+  }
+
+  fetch(API, {
+    method: 'POST',
+    headers: {
+      'Content-Type': 'application/json',
+      'apikey': CHAVE,
+      'Authorization': 'Bearer ' + CHAVE
+    },
+    body: JSON.stringify({ p_token: token })
+  })
+    .then(function (r) { if (!r.ok) throw new Error('http ' + r.status); return r.json(); })
+    .then(function (d) {
+      if (!d || d.status === 'nao_encontrado') {
+        aviso('🔗', 'Esse link não funciona mais',
+              'Ou o hotel cancelou o convite, ou o link está incompleto. Peça para o hotel mandar outro — leva um minuto.', false);
+        return;
+      }
+      if (d.status === 'expirado') {
+        var nome = (d.pet && d.pet.nome) || 'o seu pet';
+        aviso('🐾', 'As fotos de ' + nome + ' não estão mais aqui',
+              'Esta página fica disponível durante a estadia e por mais 30 dias. Na próxima vez que ' + nome +
+              ' ficar no hotel, você recebe um link novo. No app elas ficam guardadas.', true);
+        return;
+      }
+      desenha(d);
+    })
+    .catch(function () {
+      aviso('📡', 'Não consegui carregar agora',
+            'Pode ser a sua conexão. Tente abrir o link de novo em alguns instantes.', false);
+    });
+})();
+</script>
+</body>
+</html>
