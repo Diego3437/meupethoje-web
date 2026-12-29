@@ -75,6 +75,24 @@
 
   .vp-vazio { text-align: center; color: var(--ink-soft); padding: 40px 10px; line-height: 1.6; }
 
+  /* Visitas anteriores.  Separadas por uma linha mais grossa e com a data
+     de cada visita em cima: foto de novembro sem data, no meio das de
+     hoje, confunde — e o tutor que abre o link quer primeiro saber do
+     agora. */
+  .vp-antes { margin-top: 44px; padding-top: 28px; border-top: 2px solid var(--line); }
+  .vp-antes h2 { font-family: var(--display); font-size: 1.15rem; color: var(--ink); margin: 0 0 6px; }
+  .vp-antes .intro { color: var(--ink-soft); font-size: .92rem; margin: 0; line-height: 1.6; }
+  .vp-visita { margin-top: 26px; }
+  .vp-visita-rot {
+    display: inline-flex; align-items: center; gap: 7px;
+    background: var(--surface-2); color: var(--ink-soft);
+    border-radius: 999px; padding: 5px 13px;
+    font-size: .84rem; font-weight: 700; margin-bottom: 14px;
+  }
+  /* O rótulo da visita já é o respiro; o primeiro dia dela vem colado.
+     (`.vp-dia:first-of-type` não serve: o rótulo também é div.) */
+  .vp-visita-rot + .vp-dia { margin-top: 0; }
+
   /* O convite para baixar o app fica no PÉ e discreto, de propósito.
      A razão desta página existir é que pedir instalação na porta de
      entrada afasta o tutor de hotel.  Quem rolou até aqui já viu o que
@@ -180,6 +198,57 @@
     return p[2] + '/' + p[1];
   }
 
+  function cartao(r) {
+    var t = TIPOS[r.tipo] || ['\ud83d\udc3e', 'Novidade'];
+    var midias = r.midias || [];
+    var htmlMidias = '';
+    if (midias.length) {
+      htmlMidias = '<div class="vp-midias' + (midias.length === 2 ? ' duas' : '') + '">';
+      for (var k = 0; k < midias.length; k++) {
+        var m = midias[k];
+        htmlMidias += m.tipo === 'video'
+          ? '<video src="' + esc(m.url) + '" controls playsinline preload="metadata"></video>'
+          : '<img src="' + esc(m.url) + '" alt="" loading="lazy" />';
+      }
+      htmlMidias += '</div>';
+    }
+
+    var texto = r.descricao || r.titulo || '';
+
+    return '<div class="vp-card">' +
+             '<div class="vp-cab">' +
+               '<span class="vp-emoji">' + t[0] + '</span>' +
+               '<span class="vp-tipo">' + esc(t[1]) + '</span>' +
+               '<span class="vp-hora">' + parteBR(r.quando, { hour: '2-digit', minute: '2-digit' }) + '</span>' +
+             '</div>' +
+             (texto ? '<p class="vp-texto">' + esc(texto) + '</p>' : '') +
+             htmlMidias +
+           '</div>';
+  }
+
+  function listaComDias(regs) {
+    var html = '', diaAtual = '';
+    for (var i = 0; i < regs.length; i++) {
+      var dia = rotuloDoDia(regs[i].quando);
+      if (dia !== diaAtual) {
+        diaAtual = dia;
+        html += '<div class="vp-dia">' + esc(dia) + '</div>';
+      }
+      html += cartao(regs[i]);
+    }
+    return html;
+  }
+
+  // Rótulo de uma visita passada.  Com data, sempre: o tutor precisa saber
+  // de qual vez é a foto.
+  function rotuloVisita(v) {
+    var de = diaCurto(v.entrada), ate = diaCurto(v.saida);
+    if (de && ate && de !== ate) return 'De ' + de + ' a ' + ate;
+    if (de) return 'Dia ' + de;
+    if (ate) return 'At\u00e9 ' + ate;
+    return 'Visita anterior';
+  }
+
   function desenha(d) {
     var pet   = d.pet || {};
     var hotel = (d.hotel && d.hotel.nome) || 'O hotel';
@@ -201,48 +270,36 @@
       ? '<div class="vp-faixa"><span class="vp-bolinha"></span>Está no hotel agora</div>'
       : '<div class="vp-faixa fim">Estadia encerrada</div>';
 
-    var corpo = '';
-    if (!regs.length) {
+    var ant = d.anteriores || [];
+
+    var corpo;
+    if (regs.length) {
+      corpo = listaComDias(regs);
+    } else if (ant.length) {
+      // O caso que deu o bug: estadia nova, zero registro, mas o pet tem
+      // histórico.  Dizer "não há nada" e mostrar as visitas
+      // anteriores logo abaixo é verdade e não parece defeito.
+      corpo = '<div class="vp-vazio">O hotel ainda não registrou nada nesta estadia.<br />' +
+              'Assim que registrar, aparece aqui — é só voltar neste mesmo link.</div>';
+    } else {
       corpo = '<div class="vp-vazio">Ainda não há novidades por aqui.<br />' +
               'Assim que o hotel registrar algo, aparece nesta página — ' +
               'é só voltar neste mesmo link.</div>';
-    } else {
-      var diaAtual = '';
-      for (var i = 0; i < regs.length; i++) {
-        var r = regs[i];
-        var dia = rotuloDoDia(r.quando);
-        if (dia !== diaAtual) {
-          diaAtual = dia;
-          corpo += '<div class="vp-dia">' + esc(dia) + '</div>';
-        }
+    }
 
-        var t = TIPOS[r.tipo] || ['🐾', 'Novidade'];
-        var midias = r.midias || [];
-        var htmlMidias = '';
-        if (midias.length) {
-          htmlMidias = '<div class="vp-midias' + (midias.length === 2 ? ' duas' : '') + '">';
-          for (var k = 0; k < midias.length; k++) {
-            var m = midias[k];
-            htmlMidias += m.tipo === 'video'
-              ? '<video src="' + esc(m.url) + '" controls playsinline preload="metadata"></video>'
-              : '<img src="' + esc(m.url) + '" alt="" loading="lazy" />';
-          }
-          htmlMidias += '</div>';
-        }
-
-        var texto = r.descricao || r.titulo || '';
-
-        corpo +=
-          '<div class="vp-card">' +
-            '<div class="vp-cab">' +
-              '<span class="vp-emoji">' + t[0] + '</span>' +
-              '<span class="vp-tipo">' + esc(t[1]) + '</span>' +
-              '<span class="vp-hora">' + parteBR(r.quando, { hour: '2-digit', minute: '2-digit' }) + '</span>' +
-            '</div>' +
-            (texto ? '<p class="vp-texto">' + esc(texto) + '</p>' : '') +
-            htmlMidias +
-          '</div>';
+    var antes = '';
+    if (ant.length) {
+      antes = '<section class="vp-antes">' +
+                '<h2>Visitas anteriores</h2>' +
+                '<p class="intro">O que o hotel registrou nas estadias anteriores de ' +
+                esc(pet.nome || 'seu pet') + '.</p>';
+      for (var j = 0; j < ant.length; j++) {
+        antes += '<div class="vp-visita">' +
+                   '<div class="vp-visita-rot">' + esc(rotuloVisita(ant[j])) + '</div>' +
+                   listaComDias(ant[j].registros || []) +
+                 '</div>';
       }
+      antes += '</section>';
     }
 
     alvo.innerHTML =
@@ -250,7 +307,7 @@
         '<div><h1 class="vp-nome">' + esc(pet.nome || 'Seu pet') + '</h1>' +
         '<p class="vp-onde">' + linhaOnde + '</p></div>' +
       '</div>' +
-      faixa + corpo +
+      faixa + corpo + antes +
       '<div class="vp-app">' +
         '<p>Quer receber um aviso no celular toda vez que o hotel postar algo novo?<br />' +
         'O app avisa na hora — e guarda tudo.</p>' + LOJAS +
