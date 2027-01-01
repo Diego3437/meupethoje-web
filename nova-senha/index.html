@@ -164,7 +164,7 @@
   }
   function vencido() {
     $('ns-pedir-t').textContent = 'Este link não vale mais';
-    $('ns-pedir-p').textContent = 'Cada link funciona uma vez só e por pouco tempo. Digite seu e-mail e enviamos outro.';
+    $('ns-pedir-p').textContent = 'Se você recebeu mais de um e-mail, abra o mais recente: só ele funciona. Se não der certo, peça outro aqui.';
     mostra('ns-pedir');
   }
 
@@ -203,7 +203,7 @@
     b.disabled = true; b.textContent = 'Enviando…';
     chama('POST', '/recover', { email: m }).then(function (r) {
       av.textContent = r.ok ? 'Se este e-mail tem conta, o link chega em instantes. Olhe também o spam e use o e-mail mais recente.'
-        : r.status === 429 ? 'Muitos pedidos seguidos. Espere alguns minutos e tente de novo.'
+        : r.status === 429 ? 'Já enviamos um e-mail há pouco. Abra o mais recente. Se não chegar, espere 1 minuto e peça de novo.'
         : 'Não conseguimos enviar agora. Tente de novo em instantes.';
     }).catch(function () { av.textContent = 'Sem conexão. Confira a internet e tente de novo.'; })
       .then(function () { b.disabled = false; b.textContent = 'Enviar link novo'; });
