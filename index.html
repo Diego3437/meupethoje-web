@@ -2,6 +2,8 @@
 <html lang="pt-BR">
 <head>
 <meta charset="utf-8" />
+<script>/* Link de "Esqueci minha senha": o e-mail traz para cá, e a página certa é /nova-senha/ */
+if (/[#&](type=recovery|error_code=)/.test(location.hash)) location.replace('/nova-senha/' + location.hash);</script>
 <meta name="viewport" content="width=device-width, initial-scale=1" />
 <title>Meu Pet Hoje — o dia do pet, do hotel para o celular do tutor</title>
 <meta name="description" content="App para hotéis e creches pet: sua equipe registra refeições, passeios e fotos em segundos e o tutor acompanha o dia do pet pelo celular. Agende uma demonstração." />
