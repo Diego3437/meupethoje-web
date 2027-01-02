@@ -1,0 +1,264 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Hotel ou creche para o seu pet — Meu Pet Hoje</title>
+<meta name="description" content="Conte o que o seu pet precisa e para quando. Hotéis e creches parceiros da sua cidade chamam você no WhatsApp." />
+<meta name="robots" content="noindex, nofollow" />
+<meta name="theme-color" content="#FF6040" />
+<link rel="icon" href="/favicon.ico" sizes="any" />
+<link rel="icon" type="image/png" sizes="32x32" href="/assets/img/favicon-32.png" />
+<link rel="apple-touch-icon" href="/assets/img/apple-touch-icon.png" />
+<link rel="manifest" href="/site.webmanifest" />
+<link rel="preload" href="/assets/fonts/bricolage-grotesque-latin-800-normal.woff2" as="font" type="font/woff2" crossorigin />
+<link rel="preload" href="/assets/fonts/nunito-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin />
+<link rel="stylesheet" href="/assets/css/site.css?v=4" />
+<style>
+  .pr { max-width: 560px; margin: 0 auto; padding: 36px 20px 72px; }
+  .pr-topo { text-align: center; }
+  .pr h1 { font-family: var(--display); font-size: clamp(1.75rem, 6vw, 2.5rem); line-height: 1.12; margin: 0 0 10px; color: var(--ink); text-wrap: balance; }
+  .pr-topo p, .pr-fim p { color: var(--ink-soft); line-height: 1.6; margin: 0 auto; max-width: 42ch; }
+  .pr form { display: grid; gap: 30px; margin-top: 30px; }
+  .pr fieldset { border: 0; padding: 0; margin: 0; min-width: 0; display: grid; gap: 14px; }
+  .pr legend { font-family: var(--display); font-weight: 800; font-size: 1.2rem; color: var(--ink); padding: 0; margin-bottom: 12px; }
+  .pr label.c { display: grid; gap: 6px; font-weight: 700; color: var(--ink); min-width: 0; }
+  .pr label.c small, .pr-dica { font-weight: 400; color: var(--ink-soft); font-size: .92rem; }
+  /* 16px no mínimo: abaixo disso o iPhone dá zoom sozinho ao tocar no campo */
+  .pr input.t, .pr select, .pr textarea {
+    font: inherit; font-size: 1rem; font-weight: 400; width: 100%; min-width: 0; box-sizing: border-box; min-height: 52px;
+    padding: 13px 14px; color: var(--ink); background: var(--surface); border: 2px solid var(--line-strong); border-radius: 14px;
+    -webkit-appearance: none; appearance: none; text-align: left;
+  }
+  .pr textarea { min-height: 92px; resize: vertical; }
+  .pr .erro { border-color: var(--accent-deep) !important; }
+  .pr :is(input, select, textarea, button):focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+  .pr .op { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
+  .pr .op label { position: relative; display: block; }
+  .pr .op input { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; margin: 0; cursor: pointer; }
+  .pr .op span { display: grid; place-content: center; text-align: center; min-height: 56px; padding: 8px 4px; line-height: 1.2;
+    font-weight: 700; color: var(--ink); background: var(--surface); border: 2px solid var(--line-strong); border-radius: 14px; overflow-wrap: anywhere; }
+  .pr .op small { font-weight: 400; color: var(--ink-soft); }
+  .pr .op input:checked + span { border-color: var(--accent); background: var(--accent-weak); box-shadow: inset 0 0 0 1px var(--accent); }
+  .pr .op input:focus-visible + span { outline: 3px solid var(--accent); outline-offset: 2px; }
+  .pr .op.erro span { border-color: var(--accent-deep); }
+  .pr .dupla { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+  .pr .cid { grid-template-columns: minmax(0, 1fr) 96px; }
+  .pr .marca { display: flex; gap: 12px; align-items: flex-start; min-height: 44px; color: var(--ink-soft); line-height: 1.5; padding: 4px 0; }
+  .pr .marca input { flex: none; width: 24px; height: 24px; margin: 0; accent-color: var(--accent); }
+  .pr .marca a { color: var(--accent-deep); }
+  .pr button[type=submit] { width: 100%; justify-content: center; min-height: 56px; font-size: 1.05rem; }
+  .pr button[disabled] { opacity: .6; }
+  .pr-aviso { margin: 0; font-weight: 700; color: var(--accent-deep); }
+  .pr-aviso:empty { display: none; }
+  .pr-fim { text-align: center; padding: 30px 0; }
+  .pr-fim div { font-size: 56px; line-height: 1; margin-bottom: 18px; }
+  .pr-fim p + p { margin-top: 14px; }
+  .pr [hidden] { display: none !important; }
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="i-wa" viewBox="0 0 24 24"><path fill="currentColor" d="M12.04 2C6.58 2 2.13 6.45 2.13 11.91c0 1.75.46 3.45 1.32 4.95L2.05 22l5.25-1.38a9.9 9.9 0 0 0 4.74 1.21h.01c5.46 0 9.91-4.45 9.91-9.91 0-2.65-1.03-5.14-2.9-7.01A9.82 9.82 0 0 0 12.04 2Zm0 18.15h-.01a8.23 8.23 0 0 1-4.2-1.15l-.3-.18-3.12.82.83-3.04-.2-.31a8.2 8.2 0 0 1-1.26-4.38c0-4.54 3.7-8.24 8.25-8.24 2.2 0 4.27.86 5.83 2.42a8.18 8.18 0 0 1 2.41 5.83c0 4.54-3.7 8.23-8.23 8.23Zm4.52-6.16c-.25-.12-1.47-.72-1.69-.81-.23-.08-.39-.12-.56.13-.16.25-.64.81-.78.97-.14.17-.29.19-.54.06-.25-.12-1.05-.39-1.99-1.23-.74-.66-1.23-1.47-1.38-1.72-.14-.25-.02-.38.11-.51.11-.11.25-.29.37-.43.13-.15.17-.25.25-.42.08-.17.04-.31-.02-.43-.06-.13-.56-1.34-.76-1.84-.2-.48-.41-.42-.56-.43h-.48c-.17 0-.43.06-.66.31-.22.25-.86.85-.86 2.07 0 1.22.89 2.4 1.01 2.56.12.17 1.75 2.67 4.23 3.74.59.26 1.05.41 1.41.52.59.19 1.13.16 1.56.1.48-.07 1.47-.6 1.67-1.18.21-.58.21-1.07.14-1.18-.06-.1-.22-.16-.47-.29Z"/></symbol>
+  <symbol id="i-gplay" viewBox="0 0 24 24"><path fill="#00D7FE" d="M3.6 2.3c-.3.3-.4.7-.4 1.3v16.8c0 .6.1 1 .4 1.3l.1.1 9.4-9.4v-.2L3.7 2.2z"/><path fill="#FFCE00" d="M16.2 15.5l-3.1-3.1v-.2l3.1-3.1.1.1 3.7 2.1c1.1.6 1.1 1.6 0 2.2l-3.7 2.1z"/><path fill="#FF3A44" d="M16.3 15.4L13.1 12.3l-9.5 9.4c.4.4.9.4 1.6.1l11.1-6.4"/><path fill="#00F076" d="M16.3 9.2L5.2 2.9c-.7-.4-1.2-.3-1.6.1l9.5 9.3z"/></symbol>
+  <symbol id="i-apple" viewBox="0 0 24 24"><path fill="currentColor" d="M16.37 12.6c-.02-2.3 1.88-3.4 1.96-3.46-1.07-1.56-2.73-1.77-3.32-1.8-1.41-.14-2.76.83-3.48.83-.72 0-1.83-.81-3-.79-1.55.02-2.97.9-3.77 2.28-1.6 2.79-.41 6.92 1.16 9.18.76 1.11 1.67 2.35 2.87 2.31 1.15-.05 1.58-.75 2.97-.75 1.39 0 1.78.75 3 .72 1.24-.02 2.02-1.13 2.78-2.24.87-1.28 1.23-2.52 1.25-2.59-.03-.01-2.4-.92-2.42-3.69ZM14.1 5.82c.64-.77 1.07-1.85.95-2.92-.92.04-2.03.61-2.69 1.38-.59.68-1.1 1.77-.96 2.82 1.02.08 2.06-.52 2.7-1.28Z"/></symbol>
+  <symbol id="i-menu" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" d="M4 7h16M4 12h16M4 17h16"/></symbol>
+  <symbol id="i-sun" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="4.2"/><path d="M12 2.5v2.2M12 19.3v2.2M2.5 12h2.2M19.3 12h2.2M5.3 5.3l1.6 1.6M17.1 17.1l1.6 1.6M5.3 18.7l1.6-1.6M17.1 6.9l1.6-1.6"/></g></symbol>
+  <symbol id="i-moon" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5Z"/></symbol>
+  <symbol id="i-mail" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" d="M3 6h18v12H3zM3 7l9 6 9-6"/></symbol>
+</svg>
+<a class="skip" href="#conteudo">Pular para o conteúdo</a>
+<header class="nav" id="nav">
+  <div class="wrap nav-inner">
+    <a class="brand" href="/" aria-label="Meu Pet Hoje — página inicial"><img src="/assets/img/logo-96.png" width="38" height="38" alt="" /> Meu Pet Hoje</a>
+    <nav class="nav-links" aria-label="Principal">
+      <a href="/#como">Como funciona</a>
+      <a href="/#demonstracao">Demonstração</a>
+      <a href="/#beneficios">Benefícios</a>
+      <a href="/#planos">Planos</a>
+      <a href="/parceiros.html" >Parceiros fundadores</a>
+    </nav>
+    <div class="nav-right">
+      <button class="icon-btn" id="themeBtn" type="button" aria-label="Alternar tema"><svg><use href="#i-moon"/></svg></button>
+      <a class="btn btn-primary btn-sm" data-wa="demo" href="https://wa.me/13129897348">Agendar demonstração</a>
+      <button class="icon-btn menu-btn" id="menuBtn" type="button" aria-label="Abrir menu" aria-expanded="false" aria-controls="drawer"><svg><use href="#i-menu"/></svg></button>
+    </div>
+  </div>
+</header>
+<nav class="drawer" id="drawer" aria-label="Menu">
+  <a class="dl" href="/#como">Como funciona</a>
+  <a class="dl" href="/#demonstracao">Demonstração</a>
+  <a class="dl" href="/#beneficios">Benefícios</a>
+  <a class="dl" href="/#planos">Planos</a>
+  <a class="dl" href="/parceiros.html">Parceiros fundadores</a>
+  <a class="btn btn-wa" data-wa="demo" href="https://wa.me/13129897348"><svg><use href="#i-wa"/></svg> Agendar demonstração</a>
+</nav>
+<main id="conteudo">
+<div class="pr">
+  <div id="pr-pedir">
+    <div class="pr-topo">
+      <h1 id="pr-h1">Hotel ou creche para o seu pet</h1>
+      <p>Conte o que você precisa. Quem puder atender chama você no WhatsApp. É grátis e não precisa baixar nada.</p>
+    </div>
+    <form id="pr-form" novalidate>
+      <fieldset><legend>O que você procura?</legend><div class="op" id="op-modalidade"><label><input type="radio" name="modalidade" value="hospedagem" /><span>Hotel</span></label><label><input type="radio" name="modalidade" value="creche" /><span>Creche</span></label><label><input type="radio" name="modalidade" value="ambos" /><span>Os dois</span></label></div></fieldset>
+      <fieldset><legend>Onde e quando?</legend>
+        <div class="dupla cid">
+          <label class="c">Cidade <input class="t" id="cidade" list="capitais" autocomplete="address-level2" maxlength="80" /></label>
+          <label class="c">Estado <select id="uf"><option value="">UF</option><option>AC</option><option>AL</option><option>AP</option><option>AM</option><option>BA</option><option>CE</option><option>DF</option><option>ES</option><option>GO</option><option>MA</option><option>MT</option><option>MS</option><option>MG</option><option>PA</option><option>PB</option><option>PR</option><option>PE</option><option>PI</option><option>RJ</option><option>RN</option><option>RS</option><option>RO</option><option>RR</option><option>SC</option><option>SP</option><option>SE</option><option>TO</option></select></label>
+        </div>
+        <datalist id="capitais"><option value="Aracaju"></option><option value="Belém"></option><option value="Belo Horizonte"></option><option value="Boa Vista"></option><option value="Brasília"></option><option value="Campo Grande"></option><option value="Cuiabá"></option><option value="Curitiba"></option><option value="Florianópolis"></option><option value="Fortaleza"></option><option value="Goiânia"></option><option value="João Pessoa"></option><option value="Macapá"></option><option value="Maceió"></option><option value="Manaus"></option><option value="Natal"></option><option value="Palmas"></option><option value="Porto Alegre"></option><option value="Porto Velho"></option><option value="Recife"></option><option value="Rio Branco"></option><option value="Rio de Janeiro"></option><option value="Salvador"></option><option value="São Luís"></option><option value="São Paulo"></option><option value="Teresina"></option><option value="Vitória"></option></datalist>
+        <div class="dupla" id="datas">
+          <label class="c"><span id="rot-ini">Entrada</span> <input class="t" id="data_inicio" type="date" /></label>
+          <label class="c" id="cx-fim">Saída <input class="t" id="data_fim" type="date" /></label>
+        </div>
+        <label class="marca"><input type="checkbox" id="semdata" /> Ainda não sei as datas</label>
+      </fieldset>
+      <fieldset><legend>Quem é o pet?</legend><div class="op" id="op-pet_especie"><label><input type="radio" name="pet_especie" value="cachorro" /><span>Cachorro</span></label><label><input type="radio" name="pet_especie" value="gato" /><span>Gato</span></label><label><input type="radio" name="pet_especie" value="outro" /><span>Outro</span></label></div>
+        <div id="cx-porte" hidden><div class="op" id="op-pet_porte"><label><input type="radio" name="pet_porte" value="pequeno" /><span>Pequeno<small>até 10 kg</small></span></label><label><input type="radio" name="pet_porte" value="medio" /><span>Médio<small>10 a 25 kg</small></span></label><label><input type="radio" name="pet_porte" value="grande" /><span>Grande<small>+ de 25 kg</small></span></label></div></div>
+        <label class="c"><span>Nome do pet <small>(opcional)</small></span> <input class="t" id="pet_nome" maxlength="60" autocomplete="off" /></label>
+      </fieldset>
+      <fieldset><legend>Como falamos com você?</legend>
+        <label class="c">Seu nome <input class="t" id="nome" maxlength="80" autocomplete="name" /></label>
+        <label class="c">WhatsApp com DDD <input class="t" id="contato" type="tel" inputmode="tel" autocomplete="tel-national" maxlength="20" placeholder="(11) 90000-0000" /></label>
+        <label class="c"><span>Algum recado? <small>(opcional)</small></span> <textarea id="observacao" maxlength="500" placeholder="Ex.: toma remédio, não se dá com outros cães"></textarea></label>
+      </fieldset>
+      <label class="marca"><input type="checkbox" id="autoriza" /> <span>Autorizo o Meu Pet Hoje a falar comigo e a passar meu nome, meu WhatsApp e estes dados do pet a hotéis e creches parceiros da minha cidade, só para atender este pedido. <a href="/privacidade.html" target="_blank" rel="noopener">Privacidade</a></span></label>
+      <p class="pr-aviso" id="aviso" role="alert"></p>
+      <button class="btn btn-primary" type="submit">Enviar pedido</button>
+    </form>
+  </div>
+  <section class="pr-fim" id="pr-fim" tabindex="-1" hidden>
+    <div aria-hidden="true">🐾</div>
+    <h1 id="fim-t"></h1>
+    <p id="fim-p"></p>
+    <p id="fim-p2"></p>
+  </section>
+  <noscript><p>Ative o JavaScript do navegador para enviar o pedido.</p></noscript>
+</div>
+</main>
+<footer class="ft">
+  <div class="wrap">
+    <div class="ft-grid">
+      <div>
+        <a class="brand" href="/"><img src="/assets/img/logo-96.png" width="38" height="38" alt="" /> Meu Pet Hoje</a>
+        <p class="ft-note">O diário do pet, do hotel direto para o celular do tutor.</p>
+      </div>
+      <div>
+        <h4>Produto</h4>
+        <ul>
+          <li><a href="/#como">Como funciona</a></li>
+          <li><a href="/#demonstracao">Demonstração</a></li>
+          <li><a href="/#recursos">Recursos</a></li>
+          <li><a href="/#planos">Planos</a></li>
+        </ul>
+      </div>
+      <div>
+        <h4>Para hotéis</h4>
+        <ul>
+          <li><a href="/parceiros.html">Parceiros fundadores</a></li>
+          <li><a data-wa="demo" href="https://wa.me/13129897348">Agendar demonstração</a></li>
+          <li><a data-appstore href="https://apps.apple.com/br/app/meu-pet-hoje/id6774032771">Baixar na App Store</a></li>
+          <li><a data-playstore href="https://play.google.com/store/apps/details?id=com.meupethoje.app">Baixar no Google Play</a></li>
+        </ul>
+      </div>
+      <div>
+        <h4>Contato</h4>
+        <ul>
+          <li><a data-wa="Olá! Tenho uma dúvida sobre o Meu Pet Hoje." href="https://wa.me/13129897348">WhatsApp</a></li>
+          <li><a data-email="Contato — Meu Pet Hoje" href="mailto:osd.negocios@gmail.com">osd.negocios@gmail.com</a></li>
+          <li><a href="/privacidade.html">Política de Privacidade</a></li>
+        </ul>
+      </div>
+    </div>
+    <div class="ft-made"><span>© <span id="year">2026</span> Meu Pet Hoje · Diego de Oliveira Santos</span><span>Feito com carinho para quem cuida de pets 🐾</span></div>
+  </div>
+</footer>
+<script src="/assets/js/site.js?v=6"></script>
+
+<script>
+/* Pedido do tutor, sem conta. Grava por registra_procura() (migração 053 do app), que confere tudo de novo.
+   Anúncio: /procurar/?cidade=Porto Alegre&uf=RS&utm_campaign=nome */
+(function () {
+  var URL_RPC = 'https://dvgntkyhrjfrvnbkghhf.supabase.co/rest/v1/rpc/registra_procura', CHAVE = 'sb_publishable_aOO9KJl7KL2e0feXlFjlHA_RK8S-YOx', CAPITAIS = {};
+  'Aracaju-SE,Belém-PA,Belo Horizonte-MG,Boa Vista-RR,Brasília-DF,Campo Grande-MS,Cuiabá-MT,Curitiba-PR,Florianópolis-SC,Fortaleza-CE,Goiânia-GO,João Pessoa-PB,Macapá-AP,Maceió-AL,Manaus-AM,Natal-RN,Palmas-TO,Porto Alegre-RS,Porto Velho-RO,Recife-PE,Rio Branco-AC,Rio de Janeiro-RJ,Salvador-BA,São Luís-MA,São Paulo-SP,Teresina-PI,Vitória-ES'.split(',').forEach(function (x) { var p = x.split('-'); CAPITAIS[normal(p[0])] = p; });
+  function $(id) { return document.getElementById(id); }
+  function normal(t) { return t.trim().toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, ''); }
+  function escolhido(n) { var e = document.querySelector('input[name=' + n + ']:checked'); return e ? e.value : ''; }
+  function iso(d) { return d.getFullYear() + '-' + ('0' + (d.getMonth() + 1)).slice(-2) + '-' + ('0' + d.getDate()).slice(-2); }
+
+  var q = new URLSearchParams(location.search), hoje = iso(new Date()), ufMexido = false;
+  $('data_inicio').min = $('data_fim').min = hoje;
+
+  function completaUf() { var c = CAPITAIS[normal($('cidade').value)]; if (c && !ufMexido) $('uf').value = c[1]; }
+  $('cidade').addEventListener('input', completaUf);
+  $('uf').addEventListener('change', function () { ufMexido = !!this.value; });
+  if (q.get('cidade')) {
+    $('cidade').value = q.get('cidade').slice(0, 80); completaUf();
+    if (q.get('uf')) $('uf').value = q.get('uf').toUpperCase();
+    $('pr-h1').textContent = 'Hotel ou creche para o seu pet em ' + $('cidade').value;
+  }
+
+  function ajusta() {
+    var creche = escolhido('modalidade') === 'creche';
+    $('rot-ini').textContent = creche ? 'A partir de' : 'Entrada';
+    $('cx-fim').hidden = creche; $('datas').hidden = $('semdata').checked;
+    $('cx-porte').hidden = escolhido('pet_especie') !== 'cachorro';
+  }
+  $('pr-form').addEventListener('change', function (e) {
+    if (e.target.id === 'data_inicio') $('data_fim').min = e.target.value || hoje;
+    ajusta();
+  });
+  ajusta();
+
+  function falha(texto, alvo) {
+    $('aviso').textContent = texto;
+    if (alvo) { alvo.classList.add('erro'); var f = alvo.matches('.op') ? alvo.querySelector('input') : alvo; f.focus(); alvo.scrollIntoView({ block: 'center' }); }
+  }
+  var ERROS = {
+    contato: ['Confira o WhatsApp, com DDD.', 'contato'], nome: ['Conte o seu nome.', 'nome'], cidade: ['Confira a cidade e o estado.', 'cidade'],
+    datas: ['Confira as datas.', 'data_inicio'], limite: ['Recebemos muitos pedidos agora. Tente de novo mais tarde.']
+  };
+
+  $('pr-form').addEventListener('submit', function (e) {
+    e.preventDefault();
+    document.querySelectorAll('.pr .erro').forEach(function (x) { x.classList.remove('erro'); });
+    $('aviso').textContent = '';
+    var mod = escolhido('modalidade'), esp = escolhido('pet_especie'), sem = $('semdata').checked;
+    var ini = sem ? '' : $('data_inicio').value, fim = sem || mod === 'creche' ? '' : $('data_fim').value;
+    var zap = $('contato').value.replace(/\D/g, ''); if (zap.length > 11 && zap.slice(0, 2) === '55') zap = zap.slice(2);
+    if (!mod) return falha('Escolha hotel, creche ou os dois.', $('op-modalidade'));
+    if ($('cidade').value.trim().length < 2) return falha('Diga a sua cidade.', $('cidade'));
+    if (!$('uf').value) return falha('Escolha o estado.', $('uf'));
+    if (!sem && !ini) return falha('Escolha a data ou marque "Ainda não sei as datas".', $('data_inicio'));
+    if (ini && ini < hoje) return falha('Essa data já passou.', $('data_inicio'));
+    if (!sem && mod !== 'creche' && !fim) return falha('Escolha a data de saída.', $('data_fim'));
+    if (fim && fim < ini) return falha('A saída precisa ser depois da entrada.', $('data_fim'));
+    if (!esp) return falha('Escolha o tipo de pet.', $('op-pet_especie'));
+    if (esp === 'cachorro' && !escolhido('pet_porte')) return falha('Escolha o tamanho do cachorro.', $('op-pet_porte'));
+    if ($('nome').value.trim().length < 2) return falha('Conte o seu nome.', $('nome'));
+    if (!/^[1-9][1-9](9\d{8}|[2-5]\d{7})$/.test(zap)) return falha('Confira o WhatsApp, com DDD.', $('contato'));
+    if (!$('autoriza').checked) return falha('Para um hotel te chamar, precisamos da sua autorização.', $('autoriza'));
+
+    var b = this.querySelector('button[type=submit]'), cidade = $('cidade').value.trim(), cap = CAPITAIS[normal(cidade)];
+    if (cap && cap[1] === $('uf').value) cidade = cap[0];
+    b.disabled = true; b.textContent = 'Enviando…';
+    fetch(URL_RPC, { method: 'POST', headers: { 'apikey': CHAVE, 'Content-Type': 'application/json' }, body: JSON.stringify({ p: {
+      modalidade: mod, cidade: cidade, uf: $('uf').value, data_inicio: ini, data_fim: fim, pet_especie: esp,
+      pet_porte: esp === 'cachorro' ? escolhido('pet_porte') : '', pet_nome: $('pet_nome').value, nome: $('nome').value, contato: zap,
+      observacao: $('observacao').value, autoriza: true, campanha: q.get('utm_campaign') || ''
+    } }) }).then(function (r) { if (!r.ok) throw new Error(r.status); return r.json(); }).then(function (r) {
+      if (!r.ok) { var x = ERROS[r.erro] || ['Confira os dados e tente de novo.']; return falha(x[0], x[1] && $(x[1])); }
+      $('fim-t').textContent = r.aberta ? 'Pedido recebido!' : 'Você está na lista de ' + cidade;
+      $('fim-p').textContent = r.aberta
+        ? 'Vamos mostrar o seu pedido a hotéis e creches parceiros de ' + cidade + '. Quem puder atender chama você no WhatsApp.'
+        : 'Ainda não começamos na sua cidade. Guardamos o seu pedido e avisamos no WhatsApp quando começarmos.';
+      $('fim-p2').textContent = r.aberta ? 'Não garantimos vaga. Se for urgente, continue procurando também.' : 'Se for para logo, continue procurando por aí também.';
+      $('pr-pedir').hidden = true; $('pr-fim').hidden = false; window.scrollTo(0, 0); $('pr-fim').focus({ preventScroll: true });
+    }).catch(function () { falha('Não conseguimos enviar. Confira a internet e tente de novo.'); })
+      .then(function () { b.disabled = false; b.textContent = 'Enviar pedido'; });
+  });
+})();
+</script>
+</body>
+</html>
